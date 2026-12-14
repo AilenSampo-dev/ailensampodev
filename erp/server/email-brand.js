@@ -27,7 +27,7 @@ ${pre}
 ${innerHtml}
     </td></tr>
   </table>
-  <p style="margin:16px 0 0;font-family:${SA.mono};font-size:11px;color:${SA.grey};text-align:center;">s (a) · Ailen Sampó · Sistemas a medida</p>
+  <p style="margin:16px 0 0;font-family:${SA.mono};font-size:11px;color:${SA.grey};text-align:center;"><a href="https://ailensampo.com" style="color:${SA.grey};text-decoration:none;">s (a) · Ailen Sampó · Sistemas a medida · ailensampo.com</a></p>
 </td></tr>
 </table>
 </body>

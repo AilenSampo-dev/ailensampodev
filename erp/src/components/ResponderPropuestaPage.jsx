@@ -72,10 +72,10 @@ function Shell({ children }) {
     <div className="pp">
       <style>{css}</style>
       <div className="pp-wrap">
-        <div className="pp-mark">s<span>(a)</span></div>
-        <div className="pp-kick">Ailén Sampó · Arquitectura de Sistemas Digitales</div>
+        <a href="https://ailensampo.com" target="_blank" rel="noreferrer" style={{ color: "inherit", textDecoration: "none" }}><div className="pp-mark">s<span>(a)</span></div></a>
+        <div className="pp-kick"><a href="https://ailensampo.com" target="_blank" rel="noreferrer" style={{ color: "inherit", textDecoration: "none" }}>Ailén Sampó · Arquitectura de Sistemas Digitales</a></div>
         {children}
-        <div className="pp-foot">s(a)ó · ailensampo.com</div>
+        <div className="pp-foot"><a href="https://ailensampo.com" target="_blank" rel="noreferrer" style={{ color: "inherit" }}>s(a)ó · ailensampo.com</a></div>
       </div>
     </div>
   );
