@@ -3,6 +3,7 @@ import { Plus, X, Pencil, Trash2, FileText, LogOut, Cloud, CloudOff } from "luci
 import ContratoModal from "./components/ContratoModal.jsx";
 import FacturacionModal, { FacturacionBtn } from "./components/FacturacionModal.jsx";
 import AddendumModal, { AddendumBtn } from "./components/AddendumModal.jsx";
+import PropuestaModal, { PropuestaBtn } from "./components/PropuestaModal.jsx";
 import EtapasProyectoModal, { EtapasBtn } from "./components/EtapasProyectoModal.jsx";
 import LoginScreen from "./components/LoginScreen.jsx";
 import ConfirmDeleteModal from "./components/ConfirmDeleteModal.jsx";
@@ -276,7 +277,7 @@ function ErpPanel({ session, onLogout }) {
   const enConstruccion = proyectos.filter((p) => p.estado === "En construcción").length;
   const enProduccion = proyectos.filter((p) => p.estado === "Producción").length;
   const pendienteCobro = proyectos.reduce(
-    (s, p) => s + Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0), 0), 0
+    (s, p) => s + Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0) - (Number(p.bonificado) || 0), 0), 0
   );
 
   const saveCliente = (d) => {
@@ -333,6 +334,16 @@ function ErpPanel({ session, onLogout }) {
     const p = proyectos.find((x) => x.id === proyectoId);
     const c = clientes.find((x) => x.id === p?.clienteId);
     if (p && c) setModal({ tipo: "contrato", proyecto: p, cliente: c });
+  };
+
+  const abrirPropuesta = (proyectoId) => {
+    const p = proyectos.find((x) => x.id === proyectoId);
+    const c = clientes.find((x) => x.id === p?.clienteId);
+    if (p && c) setModal({ tipo: "propuesta", proyecto: p, cliente: c });
+  };
+
+  const savePropuesta = (proyectoActualizado) => {
+    setProyectos((prev) => prev.map((p) => (p.id === proyectoActualizado.id ? proyectoActualizado : p)));
   };
 
   const abrirFacturacion = (clienteId) => {
@@ -478,6 +489,7 @@ function ErpPanel({ session, onLogout }) {
             onEditProyecto={(p) => setModal({ tipo: "proyecto", data: p })}
             onDelProyecto={pedirEliminarProyecto}
             onContrato={abrirContrato}
+            onPropuesta={abrirPropuesta}
             onFacturacion={abrirFacturacion}
             onAddendum={abrirAddendum}
             onEtapas={abrirEtapas}
@@ -491,6 +503,7 @@ function ErpPanel({ session, onLogout }) {
             onEdit={(p) => setModal({ tipo: "proyecto", data: p })}
             onDel={pedirEliminarProyecto}
             onContrato={abrirContrato}
+            onPropuesta={abrirPropuesta}
             onAddendum={abrirAddendum}
             onEtapas={abrirEtapas}
             onVerCliente={(id) => { setView("clientes"); setHighlightCliente(id); }} />
@@ -524,6 +537,14 @@ function ErpPanel({ session, onLogout }) {
           proyecto={modal.proyecto}
           cliente={modal.cliente}
           onSave={saveContrato}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.tipo === "propuesta" && (
+        <PropuestaModal
+          proyecto={modal.proyecto}
+          cliente={modal.cliente}
+          onSave={savePropuesta}
           onClose={() => setModal(null)}
         />
       )}
@@ -663,7 +684,7 @@ function ContratoBtn({ onClick, aceptado, enviado }) {
   );
 }
 
-function Clientes({ clientes, proyectos, onNew, onEdit, onDel, onNewProyecto, onEditProyecto, onDelProyecto, onContrato, onFacturacion, onAddendum, onEtapas, onRestaurarStockin, highlightId, onClearHighlight }) {
+function Clientes({ clientes, proyectos, onNew, onEdit, onDel, onNewProyecto, onEditProyecto, onDelProyecto, onContrato, onPropuesta, onFacturacion, onAddendum, onEtapas, onRestaurarStockin, highlightId, onClearHighlight }) {
   useEffect(() => {
     if (!highlightId) return;
     document.getElementById(`cliente-${highlightId}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -722,7 +743,7 @@ function Clientes({ clientes, proyectos, onNew, onEdit, onDel, onNewProyecto, on
                 {proys.length > 0 && (
                   <div style={{ paddingBottom: 12, paddingLeft: 16 }}>
                     {proys.map((p) => {
-                      const pend = Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0), 0);
+                      const pend = Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0) - (Number(p.bonificado) || 0), 0);
                       return (
                         <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 16, padding: "10px 0 10px 12px", borderLeft: `2px solid ${t.line}` }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -734,6 +755,7 @@ function Clientes({ clientes, proyectos, onNew, onEdit, onDel, onNewProyecto, on
                             <span style={{ color: pend > 0 ? t.pink : t.mint }}>{fmt(pend)}</span>
                           </div>
                           <EtapasBtn onClick={() => onEtapas(p.id)} pipeline={p.pipeline} etapaActualId={p.pipeline?.etapaActualId} />
+                          <PropuestaBtn onClick={() => onPropuesta(p.id)} propuesta={p.propuesta} />
                           <ContratoBtn onClick={() => onContrato(p.id)} aceptado={p.contratoEstado === "aceptado"} enviado={p.contratoEstado === "enviado"} />
                           <AddendumBtn onClick={() => onAddendum(p.id)} addendum={(p.addendums || []).find((a) => a.slug === "elixio-coins")} />
                           <RowActions onEdit={() => onEditProyecto(p)} onDel={() => onDelProyecto(p)} />
@@ -752,14 +774,14 @@ function Clientes({ clientes, proyectos, onNew, onEdit, onDel, onNewProyecto, on
   );
 }
 
-function Proyectos({ proyectos, clientes, onNew, onEdit, onDel, onContrato, onAddendum, onEtapas, onVerCliente }) {
+function Proyectos({ proyectos, clientes, onNew, onEdit, onDel, onContrato, onPropuesta, onAddendum, onEtapas, onVerCliente }) {
   const grupos = clientes
     .map((c) => ({ cliente: c, items: proyectos.filter((p) => p.clienteId === c.id) }))
     .filter((g) => g.items.length > 0);
   const huerfanos = proyectos.filter((p) => !clientes.some((c) => c.id === p.clienteId));
 
   const renderProyecto = (p, cliente) => {
-    const pend = Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0), 0);
+    const pend = Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0) - (Number(p.bonificado) || 0), 0);
     return (
       <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 24, padding: "16px 0", borderTop: `1px solid ${t.line}` }}>
         <div style={{ flex: 1, minWidth: 0 }}>
@@ -780,6 +802,7 @@ function Proyectos({ proyectos, clientes, onNew, onEdit, onDel, onContrato, onAd
           <span style={{ color: t.faint }}> / {fmt(p.feeConstruccion)}</span>
         </div>
         <EtapasBtn onClick={() => onEtapas(p.id)} pipeline={p.pipeline} etapaActualId={p.pipeline?.etapaActualId} />
+        <PropuestaBtn onClick={() => onPropuesta(p.id)} propuesta={p.propuesta} />
         <ContratoBtn onClick={() => onContrato(p.id)} aceptado={p.contratoEstado === "aceptado"} enviado={p.contratoEstado === "enviado"} />
         <AddendumBtn onClick={() => onAddendum(p.id)} addendum={(p.addendums || []).find((a) => a.slug === "elixio-coins")} />
         <RowActions onEdit={() => onEdit(p)} onDel={() => onDel(p)} />
@@ -877,6 +900,7 @@ function ProyectoModal({ data, clientes, defaultClienteId, onSave, onClose }) {
       estado: "Propuesta",
       feeConstruccion: 0,
       cobrado: 0,
+      bonificado: 0,
       repo: "",
       notas: "",
       pipeline: asegurarPipeline({ estado: "Propuesta" }, cliente),
@@ -909,6 +933,7 @@ function ProyectoModal({ data, clientes, defaultClienteId, onSave, onClose }) {
       <div style={{ display: "flex", gap: 20 }}>
         <div style={{ flex: 1 }}><Field label="FEE CONSTRUCCIÓN"><input style={field} type="number" value={f.feeConstruccion} onChange={(e) => set("feeConstruccion", e.target.value)} /></Field></div>
         <div style={{ flex: 1 }}><Field label="COBRADO"><input style={field} type="number" value={f.cobrado} onChange={(e) => set("cobrado", e.target.value)} /></Field></div>
+        <div style={{ flex: 1 }}><Field label="BONIFICADO"><input style={field} type="number" value={f.bonificado ?? 0} onChange={(e) => set("bonificado", e.target.value)} /></Field></div>
       </div>
       <Field label="REPO / LINK"><input style={field} value={f.repo} onChange={(e) => set("repo", e.target.value)} /></Field>
       <Field label="NOTAS"><textarea style={{ ...field, minHeight: 60, resize: "vertical" }} value={f.notas} onChange={(e) => set("notas", e.target.value)} /></Field>

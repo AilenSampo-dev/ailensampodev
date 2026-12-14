@@ -20,6 +20,8 @@ import h_erp_history_restore from "../server/endpoints/erp/history-restore.js";
 import h_erp_history from "../server/endpoints/erp/history.js";
 import h_erp_seed_stockin from "../server/endpoints/erp/seed-stockin.js";
 import h_facturacion_enviar_detalle from "../server/endpoints/facturacion/enviar-detalle.js";
+import h_propuesta_enviar from "../server/endpoints/propuesta/enviar.js";
+import h_propuesta_publico from "../server/endpoints/propuesta/publico.js";
 
 const ROUTES = {
   "/api/addendum/enviar": h_addendum_enviar,
@@ -39,6 +41,8 @@ const ROUTES = {
   "/api/erp/history": h_erp_history,
   "/api/erp/seed-stockin": h_erp_seed_stockin,
   "/api/facturacion/enviar-detalle": h_facturacion_enviar_detalle,
+  "/api/propuesta/enviar": h_propuesta_enviar,
+  "/api/propuesta/publico": h_propuesta_publico,
 };
 
 export default async function handler(req, res) {

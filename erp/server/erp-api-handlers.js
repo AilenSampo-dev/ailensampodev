@@ -8,6 +8,7 @@ import {
   restoreBackupSnapshot,
 } from "./supabase-erp.js";
 import { mergeStockinSeed } from "./stockin-lavanda-seed.js";
+import { mergePropuestasServidor } from "./propuesta-publico.js";
 
 async function readJsonBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -84,9 +85,11 @@ export async function handleErpData(req, res, env = process.env) {
         return;
       }
 
+      // Una pestaña vieja del panel no pisa la respuesta de un cliente a una propuesta.
+      const actual = await loadErpData(env).catch(() => null);
       const updatedAt = await saveErpData({
         clientes: data.clientes,
-        proyectos: data.proyectos,
+        proyectos: mergePropuestasServidor(data.proyectos, actual?.proyectos),
         dataVersion: data.dataVersion ?? 2,
       }, env);
 

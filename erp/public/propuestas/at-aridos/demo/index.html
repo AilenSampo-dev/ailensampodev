@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AT Áridos — demo del proyecto</title>
+<meta name="claude:search" content="Demo navegable del sitio web de AT Áridos, empresa de áridos y maquinaria: calculadora de materiales por tipo de obra, prerreserva que arma el mensaje de WhatsApp y formulario de contacto. Incluye el panel de gestión (CRM) donde aparecen las consultas, con tablero por estado, resumen y campañas de email. Estética limpia en blanco, gris claro y dorado, con bloques oscuros, estilo sitio corporativo con panel tipo kanban.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#1f1c19;--navy2:#2c2722;--gold:#CAA150;--gold2:#dfc797;--sand:#ECECEC;--paper:#fff;--ink:#111;--mute:#5c5c5c;--line:#e2e2e2;--wa:#1f9d57;--r:10px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Roboto,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.4vw,48px);font-weight:700}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--gold);color:var(--navy);font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.wa{background:var(--wa);color:#fff}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--sand);color:var(--navy)}
+.sample{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<style>
+#demobar{position:sticky;top:0;z-index:50;background:#111;color:#fff;font-size:14px}
+#demobar .wrap{display:flex;align-items:center;gap:14px;min-height:52px;flex-wrap:wrap;padding-block:6px}
+#demobar b{color:var(--gold2)}
+#demobar .sw{margin-left:auto;display:flex;background:#2a2a2a;border-radius:999px;padding:4px}
+#demobar .sw a{padding:8px 16px;border-radius:999px;text-decoration:none;font-weight:600;min-height:36px;display:flex;align-items:center}
+#demobar .sw a.on{background:var(--gold);color:var(--navy)}
+@media(max-width:600px){#demobar .wrap>span{display:none}#demobar .sw{margin:0 auto}}
+</style>
+<div id="demobar"><div class="wrap">
+  <span><b>Demo</b> · Proyecto AT Áridos · por s(a) Ailén Sampó</span>
+  <nav class="sw"><a href="#sitio" id="t-sitio">Sitio web</a><a href="#panel" id="t-panel">Panel de gestión</a></nav>
+</div></div>
+
+<!-- ============ SITIO ============ -->
+<main id="sitio">
+
+<style>
+.top{position:sticky;top:52px;z-index:40;background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:68px}
+.top img{height:38px;width:auto}
+.top nav{display:flex;gap:22px;margin-left:auto;font-weight:600;font-size:15px}
+.top nav a{text-decoration:none;opacity:.85}
+.top nav a:hover{opacity:1;color:var(--gold)}
+.top .btn{min-height:40px;padding:0 16px;font-size:15px}
+@media(max-width:860px){.top nav{display:none}.top .btn{margin-left:auto}}
+.hero{background:#fff;color:var(--ink);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding-block:56px 72px}
+.hero h1{font-size:clamp(46px,7vw,84px);font-weight:900;letter-spacing:-1px}
+.hero h1 span{color:var(--ink)}
+.hero p{font-size:19px;max-width:30em;color:var(--mute);margin:18px 0 28px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.hero figure{margin:0;position:relative;border-radius:16px;overflow:hidden;aspect-ratio:4/3.1;box-shadow:0 30px 60px -20px #000a}
+.hero figure img{width:100%;height:100%;object-fit:cover;display:block}
+.hero .chip{position:absolute;left:16px;bottom:16px;background:#fff;color:var(--navy);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.3;box-shadow:0 8px 24px #0004}
+.hero .chip b{font-family:Roboto;font-size:24px;display:block}
+.hero .swoosh{position:absolute;left:-10%;right:-10%;bottom:-40px;height:90px;background:var(--gold);border-radius:50% 50% 0 0/100% 100% 0 0;opacity:.95}
+.hero .swoosh::after{content:"";position:absolute;inset:14px 0 0;background:var(--paper);border-radius:inherit}
+.facts{display:flex;gap:18px 28px;flex-wrap:wrap;margin-top:34px;color:var(--mute);font-size:14px}
+.facts b{display:block;color:var(--ink);font-family:Roboto;font-size:30px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-block:36px 70px}}
+</style>
+<header class="top"><div class="wrap">
+  <img src="img/logo-dark.png" alt="AT Transporte de Áridos">
+  <nav><a href="#materiales">Materiales</a><a href="#calculadora">Calculadora</a><a href="#servicios">Servicios</a><a href="#nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav>
+  <a class="btn" href="#calculadora">Armá tu pedido</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>La base de <span>grandes cosas</span></h1>
+    <p>Áridos, alquiler de maquinaria y limpieza de terrenos en Córdoba. Elegí el material, calculá cuánto necesitás y dejá tu pedido listo en minutos.</p>
+    <div class="ctas"><a class="btn" href="#calculadora">Calcular mi obra</a><a class="btn ghost" href="#contacto">Hablemos</a></div>
+    <div class="facts"><div><b>3 generaciones</b>empresa familiar</div><div><b>Entrega en obra</b>Córdoba y alrededores</div><div><b>4 servicios</b>de la idea a la obra</div></div>
+  </div>
+  <figure><img src="img/camion.jpg" alt="Camión de AT Áridos descargando material en un terreno">
+    <div class="chip"><b>¿Cuánto necesito?</b>Calculalo por tipo de obra, con viajes de camión incluidos</div></figure>
+</div></section>
+
+<style>
+.sec{padding:76px 0}
+.sec .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.sec .head p{max-width:34em;color:var(--mute);margin:10px 0 0}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.mat{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 10px 30px -18px #00000033;display:flex;flex-direction:column}
+.mat img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.mat div{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.mat h3{font-size:28px}
+.mat p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.mat button{align-self:flex-start;background:var(--navy);color:#fff;border:0;border-radius:999px;min-height:42px;padding:0 18px;font-weight:600}
+@media(max-width:760px){.mats{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="materiales" style="background:var(--sand)"><div class="wrap">
+  <div class="head"><div><h2>Materiales para cada etapa</h2><p>Lo que tu obra necesita, cargado y entregado donde estés. Tocá un material para sumarlo a tu pedido.</p></div><span class="tag">Etapa 3 · Prerreserva</span></div>
+  <div class="mats" id="mats"></div>
+</div></section>
+
+<style>
+#calculadora{background:var(--navy);color:#fff}
+#calculadora .head p{color:#cfc8c0}
+.calc{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:start}
+.panelc{background:var(--navy2);border-radius:16px;padding:24px}
+.obras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.obras button{background:#3a342e;color:#fff;border:2px solid transparent;border-radius:12px;padding:14px 10px;text-align:left;min-height:86px;display:flex;flex-direction:column;gap:4px}
+.obras button b{font-family:Roboto;font-size:21px;line-height:1}
+.obras button span{font-size:13px;color:#cfc8c0;line-height:1.25}
+.obras button.on{border-color:var(--gold);background:#4a423a}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#cfc8c0}
+label.f input,label.f select{background:#fff;color:var(--ink);border:0;border-radius:10px;min-height:48px;padding:0 12px;width:100%}
+.unit{position:relative}.unit input{padding-right:40px!important}.unit i{position:absolute;right:12px;bottom:13px;font-style:normal;color:var(--mute);font-size:14px}
+.res{background:var(--paper);color:var(--ink);border-radius:16px;padding:24px;position:sticky;top:140px}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font-family:Roboto;font-size:64px;line-height:1}
+.big span{color:var(--mute)}
+.lines{margin:16px 0;border-top:1px solid var(--line)}
+.lines div{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.lines div b{font-weight:700;white-space:nowrap}
+.trucks{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.trucks svg{width:46px;height:28px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:960px){.calc{grid-template-columns:1fr}.res{position:static}.obras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.fields{grid-template-columns:1fr 1fr}}
+</style>
+<section class="sec" id="calculadora"><div class="wrap">
+  <div class="head"><div><h2>¿Cuánto material necesito?</h2><p>Elegí qué vas a hacer, cargá las medidas y te decimos qué material, cuántos m³ y cuántos viajes de camión. Sin saber de m³.</p></div><span class="tag">Etapa 3 · Calculadora por tipo de obra</span></div>
+  <div class="calc">
+    <div class="panelc">
+      <div class="obras" id="obras"></div>
+      <div class="fields">
+        <label class="f unit">Largo<input id="largo" type="number" inputmode="decimal" min="0" step="0.5" value="8"><i>m</i></label>
+        <label class="f unit">Ancho<input id="ancho" type="number" inputmode="decimal" min="0" step="0.5" value="10"><i>m</i></label>
+        <label class="f unit">Espesor<input id="esp" type="number" inputmode="decimal" min="0" step="1" value="12"><i>cm</i></label>
+        <label class="f">Zona de entrega<select id="zona"></select></label>
+        <label class="f">Fecha tentativa<input id="fecha" type="date"></label>
+        <label class="f">Superficie<input id="sup" readonly tabindex="-1" style="background:#e4e0da"></label>
+      </div>
+      <p class="note" style="color:#cfc8c0" id="obraTip"></p>
+    </div>
+    <div class="res">
+      <div class="big"><b id="m3">0</b><span>m³ de material en total</span></div>
+      <div class="lines" id="lines"></div>
+      <div style="font-weight:700">Viajes de camión</div>
+      <div class="trucks" id="trucks"></div>
+      <div class="lines" style="margin-top:0;border-top:0"><div><span>Flete estimado · <span id="zn"></span> <span class="tag" style="font-size:11px;padding:1px 8px;background:var(--gold)">Extra</span></span><b id="flete"></b></div></div>
+      <button class="btn wa" id="prerreservar" style="width:100%">Prerreservar por WhatsApp</button>
+      <p class="note">Valores estimativos con 10% de margen. Camión de 6 m³ y fletes por zona son datos de ejemplo: en el sistema real los carga AT Áridos desde su panel.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.step{counter-increment:s}
+.step img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
+.step h3{font-size:26px;margin:14px 0 4px}
+.step h3::before{content:counter(s);display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:18px;margin-right:10px;vertical-align:3px}
+.step p{margin:0;color:var(--mute);font-size:15px}
+.step .ph{aspect-ratio:4/3;border-radius:12px;background:var(--navy) url(img/maquina.jpg) center/cover}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec"><div class="wrap">
+  <div class="head"><div><h2>De la idea a la obra</h2><p>Cuatro pasos, y la mayoría los hacés desde el celular.</p></div></div>
+  <div class="steps">
+    <div class="step"><img src="img/material.jpg" alt="Manos con arena y piedra"><h3>Elegí el material</h3><p>Arena fina, gruesa o piedra, según lo que vayas a construir.</p></div>
+    <div class="step"><img src="img/pedido.jpg" alt="Planilla de pedido sobre una mesa en obra"><h3>Definí el pedido</h3><p>La calculadora te dice cuánto necesitás y cuántos viajes son.</p></div>
+    <div class="step"><img src="img/revision.jpg" alt="Encargado revisando el pedido"><h3>Revisamos juntos</h3><p>Te escribimos por WhatsApp para confirmar cantidad, precio y fecha.</p></div>
+    <div class="step"><div class="ph" role="img" aria-label="Minicargadora en obra"></div><h3>Recibilo en obra</h3><p>Llegamos con el camión y, si hace falta, con la máquina.</p></div>
+  </div>
+</div></section>
+
+<style>
+#servicios{background:var(--sand)}
+.svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.svc div{background:#fff;border-radius:14px;padding:22px}
+.svc svg{width:40px;height:40px;color:var(--gold)}
+.svc h3{font-size:25px;margin:12px 0 6px}
+.svc p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.svc{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="servicios"><div class="wrap">
+  <div class="head"><div><h2>Nuestros servicios</h2><p>Todo lo que una obra necesita antes de levantar la primera pared.</p></div></div>
+  <div class="svc">
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 32 L16 14 L24 24 L28 19 L36 32 Z"/></svg><h3>Venta de áridos</h3><p>Arena fina, arena gruesa y piedra, con entrega en obra.</p></div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="12" y="10" width="16" height="16" rx="2"/><path d="M28 22 L36 30 H26"/><circle cx="14" cy="31" r="4"/><circle cx="26" cy="31" r="4"/></svg><h3>Alquiler de maquinaria</h3><p>Minicargadoras y equipos con operador para movimiento de suelo.</p></div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 32 H34 M10 32 V22 M18 32 V16 M26 32 V24 M32 14 L22 24"/></svg><h3>Limpieza de terreno</h3><p>Desmalezado, nivelación y retiro, para dejar el lote listo.</p></div>
+    <div><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="20" cy="14" r="6"/><path d="M8 34 C8 26 32 26 32 34"/></svg><h3>Asesoría profesional</h3><p>Te ayudamos a elegir material y cantidades para cada etapa.</p></div>
+  </div>
+</div></section>
+
+<style>
+.about{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
+.about img{width:100%;border-radius:16px;display:block}
+.about p{color:var(--mute);margin:14px 0 0}
+.about blockquote{margin:22px 0 0;padding-left:16px;border-left:4px solid var(--gold);font-family:Roboto;font-size:26px;line-height:1.15}
+.team{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:860px){.about{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="nosotros"><div class="wrap about">
+  <img src="img/equipo.jpg" alt="Dos integrantes de la familia con muestras de arena y piedra">
+  <div>
+    <span class="tag">Sobre nosotros</span>
+    <h2 style="margin-top:12px">Experiencia que nos sostiene. Evolución que nos mueve.</h2>
+    <p>AT Áridos nació como una empresa familiar, impulsada por la cultura del trabajo, el compromiso y la convicción de que cada gran proyecto comienza con una base sólida. Con los años, la experiencia de nuestras generaciones nos permitió crecer ofreciendo soluciones para la construcción: áridos, alquiler de maquinaria y limpieza de terrenos.</p>
+    <blockquote>Hoy, con la incorporación de una tercera generación, la experiencia se encuentra con la innovación.</blockquote>
+    <div class="team"><span class="tag">Ángel</span><span class="tag">Ramón</span><span class="tag">Bruno</span></div>
+  </div>
+</div></section>
+
+<style>
+.revs{background:var(--navy);color:#fff;border-radius:18px;padding:30px;display:grid;grid-template-columns:auto 1fr auto;gap:26px;align-items:center}
+.revs .score{font-family:Roboto;font-size:60px;line-height:1;color:var(--gold)}
+.revs p{margin:6px 0 0;color:#cfc8c0}
+.stars{color:var(--gold);font-size:22px;letter-spacing:3px}
+@media(max-width:760px){.revs{grid-template-columns:1fr}}
+</style>
+<section class="sec" style="padding-top:0"><div class="wrap">
+  <div class="revs">
+    <div><div class="score">Google</div><div class="stars" aria-hidden="true">★★★★★</div></div>
+    <div><h3 style="font-size:30px">Reseñas reales de clientes</h3><p>En el sitio final este bloque muestra las reseñas de la ficha de Google de AT Áridos. Después de cada venta ganada, el sistema le pide al cliente su reseña por WhatsApp.</p></div>
+    <span class="tag" style="background:var(--gold)">Extra · Reseñas automáticas</span>
+  </div>
+</div></section>
+
+<style>
+#contacto{background:var(--sand)}
+.contact{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:start}
+.contact dl{margin:22px 0 0;display:grid;gap:14px}
+.contact dt{font-size:13px;color:var(--mute)}.contact dd{margin:0;font-weight:600}
+form.card{background:#fff;border-radius:16px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form.card label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+form.card input,form.card select,form.card textarea{border:1.5px solid var(--line);border-radius:10px;min-height:48px;padding:10px 12px;background:var(--paper);color:var(--ink);font-weight:400}
+form.card textarea{min-height:96px;resize:vertical}
+form.card .full{grid-column:1/-1}
+form.card .chk{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;color:var(--mute)}
+form.card .chk input{min-height:auto;width:20px;height:20px;margin-top:1px;flex:none}
+@media(max-width:860px){.contact{grid-template-columns:1fr}form.card{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="contacto"><div class="wrap contact">
+  <div>
+    <span class="tag">Etapa 1 · Formulario conectado</span>
+    <h2 style="margin-top:12px">Hablemos de tu obra</h2>
+    <p style="color:var(--mute)">Dejanos tus datos y te abrimos WhatsApp con la consulta ya escrita. Tu consulta queda registrada, así nadie se olvida de responderte.</p>
+    <dl><div><dt>Oficina</dt><dd>Córdoba, Argentina</dd></div><div><dt>Horario</dt><dd>Lunes a sábado</dd></div><div><dt>Atención</dt><dd>WhatsApp y teléfono</dd></div></dl>
+    <p class="sample" style="margin-top:16px">Dirección, teléfono y horarios reales a completar con los datos de la empresa.</p>
+  </div>
+  <form class="card" id="form" novalidate>
+    <label>Nombre*<input id="cNombre" required autocomplete="name"></label>
+    <label>Teléfono*<input id="cTel" required inputmode="tel" autocomplete="tel"></label>
+    <label class="full">Email<input id="cEmail" type="email" autocomplete="email"></label>
+    <label>Servicio<select id="cServ"><option>Venta de áridos</option><option>Alquiler de maquinaria</option><option>Limpieza de terreno</option><option>Asesoría profesional</option></select></label>
+    <label>Soy<select id="cTipo"><option>Particular</option><option>Constructora</option><option>Contratista</option><option>Corralón</option></select></label>
+    <label class="full">Contanos sobre tu obra<textarea id="cDet" placeholder="Ej.: necesito limpiar un lote de 300 m² en Villa Allende"></textarea></label>
+    <label class="full chk"><input type="checkbox" id="cOk"> Acepto que AT Áridos guarde mis datos para responder esta consulta (Ley 25.326).*</label>
+    <label class="full chk"><input type="checkbox" id="cNews"> Quiero recibir novedades, precios y disponibilidad por email.</label>
+    <div class="full" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="btn wa" type="submit">Enviar y abrir WhatsApp</button><span class="sample" id="fErr" role="alert"></span></div>
+  </form>
+</div></section>
+
+<style>
+footer{background:var(--navy);color:#cfc8c0;padding:40px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer img{height:34px}
+</style>
+<footer><div class="wrap"><img src="img/logo.png" alt="AT Áridos"><span>Venta de áridos · Alquiler de maquinaria · Limpieza de terrenos · Córdoba</span><span>Sitio y sistema por s(a) Ailén Sampó</span></div></footer>
+</main>
+
+<!-- ============ PANEL ============ -->
+<style>
+#panel{display:none;background:#f3f3f3;min-height:100vh}
+.pbar{background:var(--navy);color:#fff}
+.pbar .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.pbar img{height:30px}
+.ptabs{display:flex;gap:4px;flex-wrap:wrap}
+.ptabs button{background:transparent;color:#cfc8c0;border:0;border-radius:8px;min-height:40px;padding:0 14px;font-weight:600}
+.ptabs button.on{background:#3a342e;color:#fff}
+.pbar .user{margin-left:auto;font-size:14px;color:#cfc8c0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:24px 0}
+.kpi{background:#fff;border-radius:var(--r);padding:16px 18px}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi b{display:block;font-family:Roboto;font-size:42px;line-height:1.1}
+.kpi.alert b{color:#c2410c}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:12px}
+.col{background:#e6e6e6;border-radius:var(--r);padding:10px;min-height:200px}
+.col h4{margin:4px 4px 10px;font-size:14px;display:flex;justify-content:space-between}
+.lead{display:block;width:100%;text-align:left;background:#fff;border:0;border-radius:8px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px #0001;color:var(--ink)}
+.lead b{display:block}
+.lead small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.lead .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef0f4}
+.pill.new{background:#fde68a}.pill.pre{background:#ccefd9}.pill.late{background:#fed7aa;color:#9a3412}
+.lead.fresh{animation:pop 1.2s ease}
+@keyframes pop{0%{box-shadow:0 0 0 4px var(--gold)}100%{box-shadow:0 1px 2px #0001}}
+.box{background:#fff;border-radius:var(--r);padding:20px;margin-bottom:16px}
+.box h3{font-size:24px;margin-bottom:12px}
+.bars div{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:7px;background:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}.bars div{grid-template-columns:110px 1fr 34px}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1.5px solid var(--line);padding:8px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.camp{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.camp label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;margin-bottom:12px}
+.camp input,.camp select,.camp textarea{border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:10px 12px;font-weight:400}
+.camp textarea{min-height:120px}
+.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .mh{background:var(--navy);padding:16px}.mail .mh img{height:28px}
+.mail .mb{padding:18px}
+.mail .mb h4{font-family:Roboto;font-size:26px;margin:0 0 8px}
+@media(max-width:760px){.camp{grid-template-columns:1fr}}
+</style>
+<section id="panel">
+  <div class="pbar"><div class="wrap">
+    <img src="img/logo.png" alt="AT Áridos">
+    <div class="ptabs" role="tablist" id="ptabs">
+      <button data-v="tablero" class="on">Consultas</button><button data-v="pre">Prerreservas</button><button data-v="res">Resumen</button><button data-v="camp">Campañas</button>
+    </div>
+    <span class="user">Bruno · Administrador</span>
+  </div></div>
+  <div class="wrap">
+    <p class="sample" style="margin:16px 0 0">Datos de ejemplo. Probá: mandá una consulta o una prerreserva desde el sitio y mirala aparecer acá.</p>
+    <div class="kpis" id="kpis"></div>
+    <div id="v-tablero"><div class="board" id="board"></div></div>
+    <div id="v-pre" hidden><div class="box"><h3>Prerreservas de materiales</h3><div class="scroll"><table id="preT"></table></div></div></div>
+    <div id="v-res" hidden><div class="grid2">
+      <div class="box"><h3>Consultas por servicio</h3><div class="bars" id="bServ"></div></div>
+      <div class="box"><h3>¿De dónde vienen?</h3><div class="bars" id="bOrig"></div></div>
+      <div class="box"><h3>Tipo de cliente</h3><div class="bars" id="bTipo"></div></div>
+      <div class="box"><h3>Embudo del mes</h3><div class="bars" id="bFun"></div></div>
+    </div></div>
+    <div id="v-camp" hidden><div class="box"><h3>Nueva campaña <span class="tag" style="font-family:Roboto;font-size:13px;vertical-align:middle">Etapa 4</span></h3>
+      <div class="camp">
+        <div>
+          <label>Enviar a<select id="seg"><option value="Constructora">Constructoras</option><option value="Contratista">Contratistas</option><option value="Corralón">Corralones</option><option value="*">Todos los clientes</option></select></label>
+          <p style="margin:-4px 0 14px;font-size:14px" id="segN"></p>
+          <label>Asunto<input id="subj" value="Disponibilidad de piedra y arena para enero"></label>
+          <label>Mensaje<textarea id="body">Arrancamos el año con stock completo de arena fina, arena gruesa y piedra 0-20. Reservá tus entregas de enero con prioridad respondiendo este correo o por WhatsApp.</textarea></label>
+          <button class="btn" id="send">Programar envío</button> <span class="sample" id="sendMsg" role="status"></span>
+        </div>
+        <div><div style="font-size:14px;font-weight:600;margin-bottom:6px">Vista previa</div>
+          <div class="mail"><div class="mh"><img src="img/logo.png" alt="AT Áridos"></div><div class="mb"><h4 id="pSubj"></h4><p id="pBody" style="margin:0 0 14px;color:var(--mute)"></p><span class="btn" style="min-height:40px">Reservar entrega</span><p class="sample" style="margin-top:16px">Recibís este correo porque aceptaste recibir novedades. <u>Darme de baja</u></p></div></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 24px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#111b}
+.dh{background:var(--navy);color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.dh h3{font-size:26px}
+.dh button{background:transparent;border:0;color:#fff;font-size:26px;min-width:44px;min-height:44px}
+.db{padding:20px 22px;display:grid;gap:14px}
+.ok{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.ok i{flex:none;width:24px;height:24px;border-radius:50%;background:#ccefd9;color:#14532d;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px}
+.wa-chat{background:#e6ddd4;border-radius:12px;padding:14px}
+.bubble{background:#dcf8c6;border-radius:10px 10px 2px 10px;padding:10px 12px;margin-left:auto;max-width:92%;white-space:pre-wrap;font-size:14.5px;line-height:1.4;box-shadow:0 1px 1px #0002}
+.wa-h{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:10px}
+.wa-h span{width:32px;height:32px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:var(--gold);font-family:Roboto;font-style:italic;font-weight:800}
+.drow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:15px}
+.drow span{color:var(--mute)}
+.notes{display:grid;gap:8px}
+.notes p{margin:0;background:var(--sand);border-radius:8px;padding:8px 10px;font-size:14px}
+.notes small{color:var(--mute)}
+.addn{display:flex;gap:8px}.addn input{flex:1;border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+.db select,.db input[type=date]{border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px}
+</style>
+<dialog id="dlg"><div class="dh"><h3 id="dT"></h3><button id="dX" aria-label="Cerrar">×</button></div><div class="db" id="dB"></div></dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n.toLocaleString('es-AR',{maximumFractionDigits:1});
+const money=n=>'$ '+n.toLocaleString('es-AR');
+const today=new Date();const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const dAgo=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return d};
+const dm=d=>d.toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'});
+
+/* ---------- materiales ---------- */
+const MATS=[
+ {id:'fina',n:'Arena fina',img:'arena-fina.jpg',d:'Para revoques, cama de arena y asiento de cañerías.'},
+ {id:'gruesa',n:'Arena gruesa',img:'arena-gruesa.jpg',d:'Para hormigón, contrapisos, mezclas y rellenos.'},
+ {id:'piedra',n:'Piedra 0-20',img:'granza.jpg',d:'Para hormigón de plateas, losas y bases.'}];
+$('#mats').innerHTML=MATS.map(m=>`<article class="mat"><img src="img/${m.img}" alt="${m.n}"><div><h3>${m.n}</h3><p>${m.d}</p><button data-m="${m.id}">Calcular cuánto necesito</button></div></article>`).join('');
+
+/* ---------- calculadora ---------- */
+const OBRAS=[
+ {id:'platea',n:'Platea o losa',s:'Hormigón para base o techo',e:12,mix:[['gruesa',.5],['piedra',.8]],tip:'Por cada m³ de hormigón: 0,5 m³ de arena gruesa y 0,8 m³ de piedra 0-20, más el cemento.'},
+ {id:'contrapiso',n:'Contrapiso',s:'Base bajo el piso',e:10,mix:[['gruesa',.55],['piedra',.75]],tip:'Contrapiso de hormigón pobre: arena gruesa y piedra, con menos cemento que una losa.'},
+ {id:'relleno',n:'Relleno',s:'Nivelar o subir terreno',e:30,mix:[['gruesa',1.25]],tip:'Se suma 25% por la compactación del suelo.'},
+ {id:'cama',n:'Cama de arena',s:'Pileta, caños o pisos',e:5,mix:[['fina',1.1]],tip:'Capa de arena fina compactada bajo la pileta, el caño o el piso.'}];
+const ZONAS=[['Córdoba Centro',38000],['Zona Norte',45000],['Zona Sur',45000],['Sierras Chicas',62000],['Gran Córdoba (otras)',55000]];
+const MN=Object.fromEntries(MATS.map(m=>[m.id,m.n]));
+let obra=OBRAS[0];
+$('#obras').innerHTML=OBRAS.map(o=>`<button data-o="${o.id}"><b>${o.n}</b><span>${o.s}</span></button>`).join('');
+$('#zona').innerHTML=ZONAS.map((z,i)=>`<option value="${i}">${z[0]}</option>`).join('');
+const f=new Date(today);f.setDate(f.getDate()+5);$('#fecha').value=iso(f);
+const truck='<svg viewBox="0 0 46 28" aria-hidden="true"><rect x="1" y="4" width="28" height="15" rx="2" fill="#C9A15B"/><path d="M29 9h9l6 6v4H29z" fill="#1f1c19"/><circle cx="9" cy="22" r="4" fill="#1f1c19"/><circle cx="36" cy="22" r="4" fill="#1f1c19"/></svg>';
+let calc={};
+function compute(){
+  const L=+$('#largo').value||0,A=+$('#ancho').value||0,E=(+$('#esp').value||0)/100;
+  const sup=L*A,vol=sup*E*1.1;const items=obra.mix.map(([m,k])=>[m,vol*k]);const tot=items.reduce((a,b)=>a+b[1],0);
+  const viajes=Math.max(1,Math.ceil(tot/6));const z=ZONAS[$('#zona').value];
+  calc={L,A,E:E*100,sup,items,tot,viajes,zona:z[0],flete:z[1]*viajes};
+  $('#sup').value=fmt(sup)+' m²';$('#m3').textContent=fmt(tot);
+  $('#lines').innerHTML=items.map(([m,v])=>`<div><span>${MN[m]}</span><b>${fmt(v)} m³</b></div>`).join('')+`<div><span>Volumen de obra (${fmt(sup)} m² × ${fmt(E*100)} cm)</span><b>${fmt(sup*E)} m³</b></div>`;
+  $('#trucks').innerHTML=truck.repeat(Math.min(viajes,12))+(viajes>12?`<b style="align-self:center">+${viajes-12}</b>`:'')+`<span style="align-self:center;margin-left:4px">${viajes} ${viajes>1?'viajes':'viaje'}</span>`;
+  $('#zn').textContent=z[0];$('#flete').textContent=money(calc.flete);
+}
+function setObra(id){obra=OBRAS.find(o=>o.id===id);document.querySelectorAll('#obras button').forEach(b=>b.classList.toggle('on',b.dataset.o===id));$('#esp').value=obra.e;$('#obraTip').textContent=obra.tip;compute();}
+$('#obras').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setObra(b.dataset.o)});
+['#largo','#ancho','#esp','#zona'].forEach(s=>$(s).addEventListener('input',compute));
+$('#mats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setObra(b.dataset.m==='fina'?'cama':b.dataset.m==='piedra'?'platea':'contrapiso');$('#calculadora').scrollIntoView({behavior:'smooth'})});
+setObra('platea');
+
+/* ---------- leads ---------- */
+const EST=['Nueva','Contactada','Cotizada','Ganada','Perdida'];
+let LEADS=[
+ {n:'Constructora Del Valle',t:'Constructora',s:'Venta de áridos',o:'Google',e:'Cotizada',d:3,det:'Platea 12×15 m para galpón.',pre:{txt:'7,9 m³ Arena gruesa · 12,7 m³ Piedra 0-20',v:4,z:'Zona Norte'},news:1,notes:['Pidió precio por 3 viajes semanales.']},
+ {n:'Martín Ferreyra',t:'Particular',s:'Limpieza de terreno',o:'Instagram',e:'Nueva',d:0,det:'Lote de 300 m² en Villa Allende.',news:0,notes:[]},
+ {n:'Laura Giménez',t:'Particular',s:'Venta de áridos',o:'Google',e:'Nueva',d:2,det:'Cama de arena para pileta 8×4.',pre:{txt:'1,8 m³ Arena fina',v:1,z:'Sierras Chicas'},news:1,notes:[]},
+ {n:'Corralón El Puente',t:'Corralón',s:'Venta de áridos',o:'Directo',e:'Ganada',d:9,det:'Reposición mensual de arena gruesa.',news:1,notes:['Cliente frecuente, cada 30 días.']},
+ {n:'Obras Sánchez',t:'Contratista',s:'Alquiler de maquinaria',o:'Google',e:'Contactada',d:1,det:'Minicargadora 2 días para movimiento de suelo.',news:1,notes:['Confirmar si necesita operador.']},
+ {n:'Diego Romero',t:'Particular',s:'Asesoría profesional',o:'Recomendación',e:'Perdida',d:12,det:'Consulta por contrapiso, eligió otro proveedor.',news:0,notes:['Precio de flete alto para su zona.']},
+ {n:'Grupo Edilicio Norte',t:'Constructora',s:'Venta de áridos',o:'Google',e:'Ganada',d:6,det:'Contrapiso de 200 m².',pre:{txt:'12,1 m³ Arena gruesa · 16,5 m³ Piedra 0-20',v:5,z:'Córdoba Centro'},news:1,notes:['Entregado. Pedir reseña.']},
+ {n:'Pablo Ortiz',t:'Contratista',s:'Limpieza de terreno',o:'Instagram',e:'Contactada',d:4,det:'Limpieza y nivelación de 2 lotes.',news:0,notes:[]},
+ {n:'Carolina Vega',t:'Particular',s:'Venta de áridos',o:'Google',e:'Cotizada',d:5,det:'Relleno para patio, 40 m².',pre:{txt:'15 m³ Arena gruesa',v:3,z:'Zona Sur'},news:0,notes:[]}
+].map((l,i)=>({...l,id:i+1,f:dAgo(l.d),tel:'351 ••• ••'+(10+i)}));
+let nextId=100;
+const late=l=>l.e==='Nueva'&&(today-l.f)/864e5>=2;
+function kpis(){
+  const g=LEADS.filter(l=>l.e==='Ganada').length,cl=LEADS.filter(l=>['Ganada','Perdida'].includes(l.e)).length;
+  const K=[['Consultas del mes',LEADS.length],['Sin responder',LEADS.filter(l=>l.e==='Nueva').length,1],['Prerreservas',LEADS.filter(l=>l.pre).length],['Tasa de cierre',cl?Math.round(g/cl*100)+'%':'—']];
+  $('#kpis').innerHTML=K.map(k=>`<div class="kpi${k[2]&&k[1]?' alert':''}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+}
+function board(fresh){
+  $('#board').innerHTML=EST.map(e=>{const ls=LEADS.filter(l=>l.e===e);return `<div class="col"><h4>${e}<span>${ls.length}</span></h4>${ls.map(l=>`<button class="lead${l.id===fresh?' fresh':''}" data-id="${l.id}"><b>${esc(l.n)}</b><small>${esc(l.s)} · ${dm(l.f)}</small><div class="row"><span class="pill">${esc(l.t)}</span><span class="pill">${esc(l.o)}</span>${l.pre?'<span class="pill pre">Prerreserva</span>':''}${late(l)?'<span class="pill late">+48 h sin responder</span>':''}${l.id>=100?'<span class="pill new">Recién llegada</span>':''}</div></button>`).join('')}</div>`}).join('');
+}
+const bars=(el,arr)=>{const m=Math.max(...arr.map(a=>a[1]),1);$(el).innerHTML=arr.map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/m*100}%"></i><b>${v}</b></div>`).join('')};
+const count=key=>Object.entries(LEADS.reduce((a,l)=>(a[l[key]]=(a[l[key]]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
+function resumen(){bars('#bServ',count('s'));bars('#bOrig',count('o'));bars('#bTipo',count('t'));bars('#bFun',[['Consultas',LEADS.length],['Contactadas',LEADS.filter(l=>l.e!=='Nueva').length],['Cotizadas',LEADS.filter(l=>['Cotizada','Ganada'].includes(l.e)).length],['Ganadas',LEADS.filter(l=>l.e==='Ganada').length]])}
+function pre(){const p=LEADS.filter(l=>l.pre);$('#preT').innerHTML='<tr><th>Fecha</th><th>Cliente</th><th>Materiales</th><th>Viajes</th><th>Zona</th><th>Estado</th></tr>'+p.map(l=>`<tr><td>${dm(l.f)}</td><td>${esc(l.n)}</td><td>${esc(l.pre.txt)}</td><td>${l.pre.v}</td><td>${esc(l.pre.z)}</td><td><span class="pill">${l.e}</span></td></tr>`).join('');$('#preT').classList.add('stack')}
+function camp(){const s=$('#seg').value;const n=LEADS.filter(l=>l.news&&(s==='*'||l.t===s)).length;$('#segN').innerHTML=`<b>${n} ${n===1?'cliente':'clientes'}</b> con permiso para recibir novedades.`;$('#pSubj').textContent=$('#subj').value;$('#pBody').textContent=$('#body').value}
+['#seg','#subj','#body'].forEach(s=>$(s).addEventListener('input',camp));
+$('#send').addEventListener('click',()=>{$('#sendMsg').textContent='Demo: en el sistema real la campaña sale desde el dominio de AT Áridos y acá ves entregados, abiertos y clics.'});
+function renderPanel(fresh){kpis();board(fresh);resumen();pre();camp()}
+
+/* ---------- dialog ---------- */
+const dlg=$('#dlg');$('#dX').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function open(t,html){$('#dT').textContent=t;$('#dB').innerHTML=html;dlg.showModal()}
+const waBox=txt=>`<div class="wa-chat"><div class="wa-h"><span>AT</span>AT Áridos · WhatsApp</div><div class="bubble">${esc(txt)}</div></div>`;
+function addLead(l){l.id=nextId++;l.f=new Date();l.e='Nueva';l.notes=[];LEADS.unshift(l);renderPanel(l.id);return l}
+const flow=(l,msg)=>`<div class="ok"><i>✓</i><div><b>Consulta registrada</b> en la planilla de AT Áridos (Etapa 1) y en el panel de gestión (Etapa 2).</div></div><div class="ok"><i>✓</i><div><b>Email automático</b> al equipo y confirmación a ${esc(l.email||'el cliente')}.</div></div><div style="font-weight:600">Se abre WhatsApp con este mensaje:</div>${waBox(msg)}<p class="sample" style="margin:0">En el sitio real este paso abre WhatsApp directo en el celular del cliente.</p><a class="btn" href="#panel" id="goPanel">Ver la consulta en el panel</a>`;
+
+$('#prerreservar').addEventListener('click',()=>{
+  const c=calc;const det=c.items.map(([m,v])=>`${fmt(v)} m³ ${MN[m]}`);
+  const msg=`Hola AT Áridos, quiero prerreservar:\n${det.map(d=>'• '+d).join('\n')}\nObra: ${obra.n} ${fmt(c.L)}×${fmt(c.A)} m, ${fmt(c.E)} cm\nEntrega: ${c.zona} · ${new Date($('#fecha').value+'T12:00').toLocaleDateString('es-AR')}\n(${c.viajes} ${c.viajes>1?'viajes':'viaje'} de camión)`;
+  const l=addLead({n:'Prerreserva web',t:'Particular',s:'Venta de áridos',o:'Web · calculadora',det:`${obra.n} de ${fmt(c.sup)} m²`,pre:{txt:det.join(' · '),v:c.viajes,z:c.zona},news:0,tel:'—'});
+  open('Prerreserva enviada',flow(l,msg));
+});
+$('#form').addEventListener('submit',e=>{
+  e.preventDefault();const n=$('#cNombre').value.trim(),t=$('#cTel').value.trim();
+  if(!n||!t){$('#fErr').textContent='Completá nombre y teléfono.';return}
+  if(!$('#cOk').checked){$('#fErr').textContent='Necesitamos tu consentimiento para guardar la consulta.';return}
+  $('#fErr').textContent='';
+  const l=addLead({n,tel:t,email:$('#cEmail').value.trim(),t:$('#cTipo').value,s:$('#cServ').value,o:'Web · formulario',det:$('#cDet').value.trim()||'Sin detalle',news:$('#cNews').checked?1:0});
+  const msg=`Hola AT Áridos, soy ${n}.\nConsulta: ${l.s}\n${l.det}\nMi teléfono: ${t}`;
+  open('¡Gracias, '+n.split(' ')[0]+'!',flow(l,msg));e.target.reset();
+});
+$('#dB').addEventListener('click',e=>{if(e.target.id==='goPanel')dlg.close()});
+
+$('#board').addEventListener('click',e=>{
+  const b=e.target.closest('.lead');if(!b)return;const l=LEADS.find(x=>x.id==b.dataset.id);showLead(l);
+});
+function showLead(l){
+  const rows=[['Tipo',l.t],['Servicio',l.s],['Origen',l.o],['Teléfono',l.tel],['Ingresó',l.f.toLocaleDateString('es-AR')]].map(r=>`<div class="drow"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('');
+  open(l.n,`${rows}<div><b>Detalle</b><p style="margin:4px 0 0">${esc(l.det)}</p>${l.pre?`<p style="margin:6px 0 0" class="sample">Prerreserva: ${esc(l.pre.txt)} · ${l.pre.v} viaje(s) · ${esc(l.pre.z)}</p>`:''}</div>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600">Estado<select id="lE">${EST.map(e=>`<option${e===l.e?' selected':''}>${e}</option>`).join('')}</select></label>
+  <label style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600">Próximo seguimiento<input type="date" id="lF" value="${iso(new Date(today.getTime()+2*864e5))}"></label>
+  <div><b>Notas</b><div class="notes" id="lN" style="margin-top:6px">${l.notes.map(n=>`<p>${esc(n)}</p>`).join('')||'<small>Sin notas todavía.</small>'}</div></div>
+  <div class="addn"><input id="lNi" placeholder="Agregar una nota"><button class="btn" id="lNb" style="min-height:44px">Guardar</button></div>
+  ${l.e==='Ganada'?'<div class="ok"><i>✓</i><div>Venta ganada: el sistema le envía al cliente el pedido de <b>reseña en Google</b> por WhatsApp a los 3 días.</div></div>':''}`);
+  $('#lE').addEventListener('change',ev=>{l.e=ev.target.value;renderPanel(l.id);showLead(l)});
+  $('#lNb').addEventListener('click',()=>{const v=$('#lNi').value.trim();if(!v)return;l.notes.push(v);showLead(l)});
+}
+
+/* ---------- tabs & routing ---------- */
+$('#ptabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#ptabs button').forEach(x=>x.classList.toggle('on',x===b));['tablero','pre','res','camp'].forEach(v=>$('#v-'+v).hidden=v!==b.dataset.v)});
+function route(){
+  const h=location.hash.slice(1);const p=h==='panel';
+  $('#sitio').style.display=p?'none':'block';$('#panel').style.display=p?'block':'none';
+  $('#t-sitio').classList.toggle('on',!p);$('#t-panel').classList.toggle('on',p);
+  if(p||h==='sitio')window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);renderPanel();route();
+}
+</script>
+</body></html>

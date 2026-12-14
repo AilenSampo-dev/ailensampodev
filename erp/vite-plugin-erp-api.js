@@ -16,6 +16,7 @@ import {
 import { handleContratoEnviar, handleContratoPublico } from "./server/contrato-api-handlers.js";
 import { handleAddendumEnviar, handleAddendumPublico } from "./server/addendum-api-handlers.js";
 import { handleFacturacionEnviarDetalle } from "./server/facturacion-api-handlers.js";
+import { handlePropuestaEnviar, handlePropuestaPublico } from "./server/propuesta-api-handlers.js";
 import { passwordRequired } from "./server/auth.js";
 
 const ROUTES = {
@@ -31,6 +32,8 @@ const ROUTES = {
   "/api/addendum/enviar": handleAddendumEnviar,
   "/api/addendum/publico": handleAddendumPublico,
   "/api/facturacion/enviar-detalle": handleFacturacionEnviarDetalle,
+  "/api/propuesta/enviar": handlePropuestaEnviar,
+  "/api/propuesta/publico": handlePropuestaPublico,
   "/api/calendario/data": handleCalendarioData,
   "/api/calendario/img": handleCalendarioImg,
   "/api/calendario/comentarios": handleCalendarioComentarios,
