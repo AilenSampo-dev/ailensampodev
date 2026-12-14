@@ -51,6 +51,8 @@ body{margin:0;background:${t.paper}}
 .pp-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .pp-opt{min-height:56px;border-radius:14px;border:2px solid ${t.line};background:#fff;font:700 16px ${t.fBody};color:${t.ink};cursor:pointer}
 .pp-opt.on.ok{border-color:${t.mint};background:${t.mintBg}55;color:#14614f}
+.pp-mod{min-height:76px;padding:10px 14px;text-align:left}
+.pp-mod small{display:block;font-weight:500;font-size:13px;line-height:1.35;margin-top:4px;color:${t.muted}}
 .pp-opt.on.no{border-color:${t.pink};background:${t.pink}14;color:#a3237a}
 .pp label{display:block;font-size:14px;font-weight:700;margin:0 0 6px}
 .pp input,.pp textarea{width:100%;font:16px ${t.fBody};color:${t.ink};border:1.5px solid ${t.line};border-radius:12px;padding:12px 14px;background:#fff;margin-bottom:14px}
@@ -84,6 +86,7 @@ export default function ResponderPropuestaPage({ token }) {
   const [error, setError] = useState(null);
   const [datos, setDatos] = useState(null);
   const [decision, setDecision] = useState(null);
+  const [modalidad, setModalidad] = useState(null);
   const [nombre, setNombre] = useState("");
   const [comentario, setComentario] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -104,11 +107,11 @@ export default function ResponderPropuestaPage({ token }) {
   }, [token]);
 
   const enviar = async () => {
-    if (!decision || nombre.trim().length < 3) return;
+    if (!decision || nombre.trim().length < 3 || (decision === "aprobada" && !modalidad)) return;
     setEnviando(true);
     setError(null);
     try {
-      const r = await responderPropuesta({ token, decision, nombre: nombre.trim(), comentario: comentario.trim() });
+      const r = await responderPropuesta({ token, decision, modalidad: decision === "aprobada" ? modalidad : null, nombre: nombre.trim(), comentario: comentario.trim() });
       setHecho(r);
     } catch (e) {
       setError(e.message);
@@ -120,7 +123,7 @@ export default function ResponderPropuestaPage({ token }) {
   if (loading) return <Shell><p className="lead">Cargando la propuesta…</p></Shell>;
   if (!datos) return <Shell><p className="pp-err">{error || "Enlace no válido."}</p></Shell>;
 
-  const resp = hecho ? { decision: hecho.decision } : datos.respuesta;
+  const resp = hecho ? { decision: hecho.decision, modalidad: hecho.modalidad } : datos.respuesta;
   if (resp) {
     const ok = resp.decision === "aprobada";
     return (
@@ -128,10 +131,11 @@ export default function ResponderPropuestaPage({ token }) {
         <div className="pp-done">
           <div className="big" style={{ background: ok ? `${t.mintBg}` : `${t.pink}22`, color: ok ? "#14614f" : t.pink }}>{ok ? "✓" : "·"}</div>
           <h1>{ok ? "¡Propuesta aprobada!" : "Recibimos tu respuesta"}</h1>
+          {ok && resp.modalidad && <p className="pp-kick" style={{ margin: "0 0 14px", color: t.pink }}>Modalidad: {resp.modalidad === "compra" ? "Compra" : "Suscripción"}</p>}
           <p className="lead">
             {ok
-              ? "Gracias por la confianza. En las próximas 48 horas hábiles te escribo para coordinar el contrato y el arranque."
-              : "Gracias por tomarte el tiempo de revisarla. Si querés que ajustemos algo, respondé el correo y lo vemos."}
+              ? "Muchas gracias por la confianza. Dentro de las próximas 48 horas hábiles me comunicaré para coordinar el contrato y el inicio del proyecto."
+              : "Muchas gracias por su tiempo. Si desea que revisemos algún aspecto de la propuesta, puede responder el correo recibido."}
           </p>
           {(datos.pdfUrl || datos.demoUrl) && (
             <p style={{ fontSize: 14, color: t.muted }}>
@@ -147,7 +151,7 @@ export default function ResponderPropuestaPage({ token }) {
 
   return (
     <Shell>
-      <div className="pp-kick" style={{ margin: "0 0 10px", color: t.pink }}>Propuesta para {datos.negocio || "vos"}</div>
+      <div className="pp-kick" style={{ margin: "0 0 10px", color: t.pink }}>Propuesta para {datos.negocio || "su empresa"}</div>
       <h1>{datos.proyecto}</h1>
       {datos.mensaje && <p className="lead">{datos.mensaje}</p>}
 
@@ -155,22 +159,22 @@ export default function ResponderPropuestaPage({ token }) {
         {datos.pdfUrl && (
           <a className="pp-card" href={datos.pdfUrl} target="_blank" rel="noreferrer">
             <span className="tag">(01) DOCUMENTO</span>
-            <b>Leer la propuesta</b>
-            <small>Diagnóstico, etapas, inversión y condiciones. Se abre en PDF.</small>
+            <b>Propuesta comercial</b>
+            <small>Diagnóstico, alcance, inversión y condiciones. Documento PDF.</small>
           </a>
         )}
         {datos.demoUrl && (
           <a className="pp-card demo" href={datos.demoUrl} target="_blank" rel="noreferrer">
             <span className="tag">(02) DEMO NAVEGABLE</span>
-            <b>Probar el proyecto terminado</b>
-            <small>El sitio y el panel de gestión funcionando, con datos de ejemplo.</small>
+            <b>Demo del proyecto</b>
+            <small>El sitio y el panel de gestión en funcionamiento, con datos de ejemplo.</small>
           </a>
         )}
       </div>
 
       <div className="pp-box">
-        <h2>¿Avanzamos?</h2>
-        <p>Cuando hayas revisado todo, dejame tu respuesta acá. Me llega al instante.</p>
+        <h2>Respuesta a la propuesta</h2>
+        <p>Una vez revisada la propuesta, puede registrar aquí su respuesta.</p>
         <div className="pp-opts" role="radiogroup" aria-label="Tu respuesta">
           <button type="button" role="radio" aria-checked={decision === "aprobada"} className={`pp-opt ok${decision === "aprobada" ? " on" : ""}`} onClick={() => setDecision("aprobada")}>
             Apruebo la propuesta
@@ -179,17 +183,30 @@ export default function ResponderPropuestaPage({ token }) {
             No la apruebo
           </button>
         </div>
-        <label htmlFor="pp-nombre">Tu nombre y apellido</label>
+        {decision === "aprobada" && (
+          <>
+            <label>Modalidad de contratación</label>
+            <div className="pp-opts" role="radiogroup" aria-label="Modalidad">
+              <button type="button" role="radio" aria-checked={modalidad === "compra"} className={`pp-opt ok pp-mod${modalidad === "compra" ? " on" : ""}`} onClick={() => setModalidad("compra")}>
+                Compra<small>Se abona la implementación; los primeros 6 meses de servicio quedan bonificados</small>
+              </button>
+              <button type="button" role="radio" aria-checked={modalidad === "suscripcion"} className={`pp-opt ok pp-mod${modalidad === "suscripcion" ? " on" : ""}`} onClick={() => setModalidad("suscripcion")}>
+                Suscripción<small>Sin pago inicial; cuota mensual con recargo del 20% y permanencia de 24 meses</small>
+              </button>
+            </div>
+          </>
+        )}
+        <label htmlFor="pp-nombre">Nombre y apellido</label>
         <input id="pp-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" />
-        <label htmlFor="pp-com">{decision === "rechazada" ? "¿Qué no te cerró? (opcional)" : "Comentario (opcional)"}</label>
+        <label htmlFor="pp-com">{decision === "rechazada" ? "Motivo (opcional)" : "Comentarios (opcional)"}</label>
         <textarea
           id="pp-com"
           value={comentario}
           onChange={(e) => setComentario(e.target.value)}
-          placeholder={decision === "rechazada" ? "Precio, alcance, tiempos… lo que sea me sirve." : "Algo que quieras sumar o consultar."}
+          placeholder={decision === "rechazada" ? "Precio, alcance, plazos u otro motivo." : "Consultas o comentarios adicionales."}
         />
         {error && <p className="pp-err" role="alert">{error}</p>}
-        <button className="pp-send" disabled={!decision || nombre.trim().length < 3 || enviando} onClick={enviar}>
+        <button className="pp-send" disabled={!decision || nombre.trim().length < 3 || (decision === "aprobada" && !modalidad) || enviando} onClick={enviar}>
           {enviando ? "Enviando…" : decision === "rechazada" ? "Enviar respuesta" : "Confirmar aprobación"}
         </button>
       </div>

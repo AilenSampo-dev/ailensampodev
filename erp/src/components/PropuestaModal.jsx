@@ -62,7 +62,7 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
   const [demoUrl, setDemoUrl] = useState(p?.demoUrl || `${base}/demo/index.html`);
   const [mensaje, setMensaje] = useState(
     p?.mensaje ||
-      `Como hablamos en la llamada, te paso la propuesta para ${cliente?.negocio || "el proyecto"} y una demo para que veas cómo quedaría terminado.`
+      `Tal como conversamos, le comparto la propuesta para ${cliente?.negocio || "su empresa"} junto con una demo navegable del proyecto terminado.`
   );
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
@@ -128,6 +128,7 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
               <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${t.line}` }}>
                 <div>
                   <strong>{p.respuesta.nombre}</strong> respondió el {fecha(p.respuesta.fecha)}
+                  {p.respuesta.modalidad && <> · modalidad <strong>{p.respuesta.modalidad === "compra" ? "Compra" : "Suscripción"}</strong></>}
                 </div>
                 {p.respuesta.comentario && <div style={{ marginTop: 4, whiteSpace: "pre-line" }}>“{p.respuesta.comentario}”</div>}
               </div>
@@ -193,7 +194,7 @@ export function PropuestaBtn({ onClick, propuesta }) {
         whiteSpace: "nowrap",
       }}
     >
-      <Presentation size={11} /> {e ? e.label : "Propuesta"}
+      <Presentation size={11} /> {e ? `Propuesta ${e.label.toLowerCase()}` : "Enviar propuesta"}
     </button>
   );
 }

@@ -15,6 +15,7 @@ import {
  */
 
 export const DECISIONES = { aprobada: "Aprobada", rechazada: "No aprobada" };
+export const MODALIDADES = { compra: "Compra", suscripcion: "Suscripción" };
 
 export function propuestaUrl(token, env = process.env) {
   return `${publicAppUrl(env)}/propuesta/${token}`;
@@ -111,9 +112,9 @@ export function pipelineAlEnviar(proyecto, { demoUrl }) {
 }
 
 /** Al responder: deja la respuesta en notas de "Enviada"; si aprueba, pasa a Negociación. */
-export function pipelineAlResponder(proyecto, { decision, nombre, comentario, fechaTxt }) {
+export function pipelineAlResponder(proyecto, { decision, modalidad, nombre, comentario, fechaTxt }) {
   return conPipeline(proyecto, (pl) => {
-    const txt = `Respuesta del cliente: ${decision === "aprobada" ? "APROBADA" : "NO aprobada"} por ${nombre} (${fechaTxt})${comentario ? ` — "${comentario}"` : ""}`;
+    const txt = `Respuesta del cliente: ${decision === "aprobada" ? `APROBADA (${MODALIDADES[modalidad] || "sin modalidad"})` : "NO aprobada"} por ${nombre} (${fechaTxt})${comentario ? ` — "${comentario}"` : ""}`;
     const env = { ...(pl.datos.enviada || {}) };
     env.notas = env.notas ? `${env.notas}\n${txt}` : txt;
     pl.datos.enviada = env;
@@ -208,7 +209,7 @@ export async function obtenerPropuestaPublica(token, env = process.env) {
     demoUrl: p.demoUrl || "",
     estado: p.estado,
     respuesta: p.respuesta
-      ? { decision: p.respuesta.decision, nombre: p.respuesta.nombre, fecha: p.respuesta.fecha }
+      ? { decision: p.respuesta.decision, modalidad: p.respuesta.modalidad || null, nombre: p.respuesta.nombre, fecha: p.respuesta.fecha }
       : null,
   };
 }
@@ -218,10 +219,12 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const decision = String(body.decision || "").trim();
   const nombre = String(body.nombre || "").trim().slice(0, 120);
   const comentario = String(body.comentario || "").trim().slice(0, 2000);
+  const modalidad = decision === "aprobada" ? String(body.modalidad || "").trim() : "";
 
   if (!token) throw fail("Enlace inválido.", 400);
   if (!DECISIONES[decision]) throw fail("Elegí si aprobás o no la propuesta.", 400);
   if (nombre.length < 3) throw fail("Escribí tu nombre y apellido.", 400);
+  if (decision === "aprobada" && !MODALIDADES[modalidad]) throw fail("Elegí la modalidad: Compra o Suscripción.", 400);
 
   const data = await loadErpData(env);
   const found = findByToken(data, token);
@@ -233,6 +236,7 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const ahora = new Date();
   const respuesta = {
     decision,
+    modalidad: modalidad || null,
     nombre,
     comentario,
     fecha: ahora.toISOString(),
@@ -244,7 +248,7 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const idx = data.proyectos.findIndex((x) => x.id === proyecto.id);
   data.proyectos[idx] = pipelineAlResponder(
     { ...proyecto, propuesta: { ...p, estado: decision, respuesta, actualizadoAt: ahora.toISOString() } },
-    { decision, nombre, comentario, fechaTxt }
+    { decision, modalidad, nombre, comentario, fechaTxt }
   );
   await saveErpData(data, env);
   let avisoError = null;
@@ -252,6 +256,7 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
     await avisarRespuestaPropuestaBrevo(
       {
         decision,
+        modalidad: MODALIDADES[modalidad] || "",
         nombre,
         comentario,
         fecha: fechaTxt,
@@ -269,11 +274,11 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const to = p.enviadoA || emailCliente(cliente);
   if (to) {
     try {
-      await confirmarRespuestaClienteBrevo({ to, nombre, decision, proyecto: proyecto.nombre, cliente: cliente?.negocio || "" }, env);
+      await confirmarRespuestaClienteBrevo({ to, nombre, decision, modalidad: MODALIDADES[modalidad] || "", proyecto: proyecto.nombre, cliente: cliente?.negocio || "" }, env);
     } catch {
       /* la respuesta ya quedó registrada */
     }
   }
 
-  return { ok: true, decision, fecha: fechaTxt, avisoError };
+  return { ok: true, decision, modalidad, fecha: fechaTxt, avisoError };
 }

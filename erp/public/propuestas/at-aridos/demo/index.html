@@ -150,7 +150,7 @@ label.f input,label.f select{background:#fff;color:var(--ink);border:0;border-ra
       <div class="lines" id="lines"></div>
       <div style="font-weight:700">Viajes de camión</div>
       <div class="trucks" id="trucks"></div>
-      <div class="lines" style="margin-top:0;border-top:0"><div><span>Flete estimado · <span id="zn"></span> <span class="tag" style="font-size:11px;padding:1px 8px;background:var(--gold)">Extra</span></span><b id="flete"></b></div></div>
+      <div class="lines" style="margin-top:0;border-top:0"><div><span>Flete estimado · <span id="zn"></span> <span class="tag" style="font-size:11px;padding:1px 8px;background:var(--gold)">Adicional</span></span><b id="flete"></b></div></div>
       <button class="btn wa" id="prerreservar" style="width:100%">Prerreservar por WhatsApp</button>
       <p class="note">Valores estimativos con 10% de margen. Camión de 6 m³ y fletes por zona son datos de ejemplo: en el sistema real los carga AT Áridos desde su panel.</p>
     </div>
@@ -226,8 +226,8 @@ label.f input,label.f select{background:#fff;color:var(--ink);border:0;border-ra
 <section class="sec" style="padding-top:0"><div class="wrap">
   <div class="revs">
     <div><div class="score">Google</div><div class="stars" aria-hidden="true">★★★★★</div></div>
-    <div><h3 style="font-size:30px">Reseñas reales de clientes</h3><p>En el sitio final este bloque muestra las reseñas de la ficha de Google de AT Áridos. Después de cada venta ganada, el sistema le pide al cliente su reseña por WhatsApp.</p></div>
-    <span class="tag" style="background:var(--gold)">Extra · Reseñas automáticas</span>
+    <div><h3 style="font-size:30px">Reseñas reales de clientes</h3><p>En el sitio final este bloque muestra las reseñas de la ficha de Google de AT Áridos. Después de cada venta ganada, el sistema le pide al cliente su reseña por email, con el enlace directo.</p></div>
+    <span class="tag" style="background:var(--gold)">Adicional · Reseñas en Google</span>
   </div>
 </div></section>
 
@@ -494,7 +494,7 @@ function showLead(l){
   <label style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600">Próximo seguimiento<input type="date" id="lF" value="${iso(new Date(today.getTime()+2*864e5))}"></label>
   <div><b>Notas</b><div class="notes" id="lN" style="margin-top:6px">${l.notes.map(n=>`<p>${esc(n)}</p>`).join('')||'<small>Sin notas todavía.</small>'}</div></div>
   <div class="addn"><input id="lNi" placeholder="Agregar una nota"><button class="btn" id="lNb" style="min-height:44px">Guardar</button></div>
-  ${l.e==='Ganada'?'<div class="ok"><i>✓</i><div>Venta ganada: el sistema le envía al cliente el pedido de <b>reseña en Google</b> por WhatsApp a los 3 días.</div></div>':''}`);
+  ${l.e==='Ganada'?'<div class="ok"><i>✓</i><div>Venta ganada: el sistema le envía al cliente un email pidiendo su <b>reseña en Google</b>. Si no dejó email, podés pedírsela por WhatsApp desde tu teléfono con el mensaje ya escrito.</div></div>':''}`);
   $('#lE').addEventListener('change',ev=>{l.e=ev.target.value;renderPanel(l.id);showLead(l)});
   $('#lNb').addEventListener('click',()=>{const v=$('#lNi').value.trim();if(!v)return;l.notes.push(v);showLead(l)});
 }
