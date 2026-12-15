@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bruno Tofanelli · Portfolio</title>
+<meta name="claude:search" content="Portfolio web interactivo de un diseñador de marca y UX/UI con estética de videojuego. Se recorre como un juego: pantalla de inicio, ficha de jugador, misiones de experiencia, selección de niveles con proyectos y galerías, logros con métricas y un cierre de contacto. Colores naranja y durazno, tipografía pixelada en los detalles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f3,#1b120e);--ink:light-dark(#2a1710,#fbe9de);--soft:light-dark(#6b4a3c,#d9b9a7);--or:#e2652a;--pe:light-dark(#f4c3a6,#3a241a);--card:light-dark(#fff,#261913);--bl:#1e9bd7;--ye:#ffc93c;--px:"Press Start 2P",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+h1,h2,h3{line-height:1.05;margin:0}
+h2{font:800 clamp(32px,5vw,50px)/1.05 Poppins,sans-serif;color:var(--or)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.px{font-family:var(--px);font-size:11px;line-height:1.6}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--bl);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{position:sticky;top:0;z-index:20;background:light-dark(#fff8f3ee,#1b120eee);backdrop-filter:blur(8px);border-bottom:2px solid var(--or)}
+.hud .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;flex:none}
+.brand svg{width:38px;cursor:pointer}
+.hud nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.hud nav a{flex:none;text-decoration:none;padding:10px 10px;font-size:14px;font-weight:600;border-radius:8px}
+.hud nav a:hover{background:var(--pe)}
+.xp{position:absolute;left:0;bottom:-2px;height:4px;width:0;background:linear-gradient(90deg,var(--ye),var(--or),var(--bl))}
+.xpl{position:absolute;right:20px;bottom:-22px;font-family:var(--px);font-size:9px;color:var(--or);background:var(--bg);padding:2px 6px;border-radius:4px}
+@media(max-width:700px){.hud nav a{font-size:13px;padding:10px 6px}.brand span{display:none}}
+</style>
+<header class="hud">
+ <div class="wrap">
+  <a class="brand" href="#inicio" aria-label="Inicio">
+   <svg viewBox="0 0 60 40" id="cloud" aria-hidden="true"><circle cx="20" cy="24" r="13" fill="#ef4a3c"/><circle cx="32" cy="15" r="14" fill="#ffc93c" opacity=".95"/><circle cx="43" cy="25" r="13" fill="#1e9bd7" opacity=".9"/><path d="M8 30h46a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z" fill="#2bb5a8" opacity=".9"/></svg>
+   <span>Bruno Tofanelli</span>
+  </a>
+  <nav aria-label="Secciones">
+   <a href="#jugador">Jugador</a><a href="#misiones">Misiones</a><a href="#niveles">Niveles</a><a href="#inventario">Inventario</a><a href="#contacto">Contacto</a>
+  </nav>
+ </div>
+ <div class="xp" id="xp"></div><div class="xpl" id="xpl">XP 0%</div>
+</header>
+
+<style>
+.hero{background:var(--or);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:32px;align-items:center;min-height:min(86vh,720px);padding-block:56px}
+.hero h1{font:400 clamp(64px,11vw,150px)/.92 Anton,Impact,sans-serif;letter-spacing:-1px}
+.hero .role{font-size:clamp(18px,2.2vw,24px);font-weight:800;margin:18px 0 6px}
+.hero .sub{opacity:.92;margin:0 0 26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#ffffff26;border:2px solid #ffffff66;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.start{display:inline-flex;align-items:center;gap:12px;margin-top:30px;background:#fff;color:var(--or);text-decoration:none;padding:16px 22px;border-radius:12px;box-shadow:0 6px 0 #a8401a;font-family:var(--px);font-size:12px;transition:transform .15s,box-shadow .15s}
+.start:hover{transform:translateY(3px);box-shadow:0 3px 0 #a8401a}
+.blink{animation:bl 1.1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.ava{position:relative;justify-self:center;width:min(420px,100%)}
+.ava img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;border:8px solid #fff;box-shadow:0 20px 60px #0004}
+.tag{position:absolute;background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;box-shadow:0 10px 30px #0003;font-weight:600;font-size:14px;animation:fl 4s ease-in-out infinite}
+.tag b{display:block;font-family:var(--px);font-size:10px;color:var(--or);margin-bottom:4px}
+.t1{left:-14px;top:12%}.t2{right:-10px;bottom:14%;animation-delay:-2s}
+@keyframes fl{50%{transform:translateY(-10px)}}
+.date{position:absolute;top:22px;right:20px;font-family:var(--px);font-size:10px;opacity:.85}
+.pix{position:absolute;inset:auto 0 0 0;height:22px;background:repeating-linear-gradient(90deg,var(--bg) 0 22px,transparent 22px 44px);opacity:.9}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr;padding-block:40px 60px}.ava{width:min(300px,80%)}.t1{left:-20px}.t2{right:-20px}}
+</style>
+<section class="hero" id="inicio">
+ <div class="date">Diciembre 2026</div>
+ <div class="wrap">
+  <div>
+   <p class="px" style="margin:0 0 14px;opacity:.9" data-edit="kicker">Jugador 1 listo</p>
+   <h1 data-edit="titulo">Hola,<br>soy Bruno</h1>
+   <p class="role" data-edit="rol">Brand Designer · Diseñador UX/UI</p>
+   <p class="sub" data-edit="sub">Más de 5 años construyendo marcas, sistemas editoriales y comunidades en redes.</p>
+   <div class="chips" data-edit="chips"><span class="chip">Branding</span><span class="chip">Redes Sociales</span><span class="chip">Diseño Web</span><span class="chip">Motion Graphics</span></div>
+   <a class="start" href="#niveles">▶ <span data-edit="boton">Press start</span><span class="blink">_</span></a>
+  </div>
+  <div class="ava">
+   <img src="img/photo.jpg" alt="Retrato de Bruno Tofanelli" width="600" height="597">
+   <div class="tag t1"><b>Clase</b>Diseñador gráfico</div>
+   <div class="tag t2"><b>Experiencia</b>+5 años</div>
+  </div>
+ </div>
+ <div class="pix"></div>
+</section>
+
+<style>
+.sec{padding:84px 0}
+.lbl{font-family:var(--px);font-size:10px;color:var(--bl);margin:0 0 12px}
+.player{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px;align-items:start}
+.player p.big{font-size:clamp(19px,2.2vw,23px);line-height:1.5;margin:22px 0 0}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--or);padding:24px}
+.stat{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px dashed var(--pe)}
+.stat:last-child{border:0}
+.stat dt{font-family:var(--px);font-size:9px;color:var(--soft);padding-top:5px}
+.stat dd{margin:0;font-weight:600}
+@media(max-width:800px){.player{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="jugador">
+ <div class="wrap player">
+  <div>
+   <p class="lbl">Ficha de jugador</p>
+   <h2>Diseño que construye comunidad</h2>
+   <p class="big">Diseñador gráfico con experiencia en contenido digital, diseño editorial y productos visuales. Apasionado por construir comunidades en redes sociales y desarrollar estrategias innovadoras para mejorar el engagement y el alcance de las marcas.</p>
+  </div>
+  <dl class="card">
+   <div class="stat"><dt>Nombre</dt><dd>Bruno Tofanelli</dd></div>
+   <div class="stat"><dt>Clase</dt><dd>Brand Designer · UX/UI</dd></div>
+   <div class="stat"><dt>Nivel</dt><dd>+5 años de experiencia</dd></div>
+   <div class="stat"><dt>Habilidades</dt><dd>Branding, redes sociales, diseño web, motion graphics, edición de video</dd></div>
+   <div class="stat"><dt>Modo</dt><dd>Freelance · disponible para nuevos proyectos</dd></div>
+  </dl>
+ </div>
+</section>
+
+<style>
+.band{background:var(--pe)}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.q{background:var(--card);border-radius:16px;overflow:hidden;border:3px solid var(--ink);transition:transform .2s}
+.q:hover{transform:translateY(-6px) rotate(-.5deg)}
+.q img{width:100%;aspect-ratio:334/279;object-fit:cover}
+.q div{padding:14px 16px 18px}
+.q b{display:block;font-family:var(--px);font-size:9px;color:#2bb55f;margin-bottom:8px}
+@media(max-width:900px){.qs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.qs{grid-template-columns:1fr}}
+</style>
+<section class="sec band" id="misiones">
+ <div class="wrap">
+  <p class="lbl">Misiones completadas</p>
+  <h2>Experiencia laboral</h2>
+  <div class="qs" id="qs"></div>
+ </div>
+</section>
+
+<style>
+.ls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:36px 0 10px}
+.lv{position:relative;display:block;text-decoration:none;border-radius:14px;overflow:hidden;border:3px solid var(--ink);aspect-ratio:4/5;background:var(--pe)}
+.lv img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.lv:hover img{transform:scale(1.08)}
+.lv span{position:absolute;inset:auto 0 0 0;padding:12px;background:linear-gradient(transparent,#000c);color:#fff;font-weight:800;font-size:15px;line-height:1.2}
+.lv i{display:block;font-style:normal;font-family:var(--px);font-size:9px;color:var(--ye);margin-bottom:6px}
+@media(max-width:900px){.ls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.ls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.level{padding:70px 0;border-top:3px dashed var(--pe)}
+.cover img{width:100%;height:clamp(200px,34vw,420px);object-fit:cover}
+.cover{border-radius:20px;overflow:hidden;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--or)}
+.lh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin:34px 0 20px}
+.lh h3{font:800 clamp(28px,4vw,42px)/1.05 Poppins,sans-serif}
+.lh .px{color:var(--or)}
+.ok{background:#2bb55f;color:#fff;font-family:var(--px);font-size:9px;padding:8px 10px;border-radius:6px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.box{background:var(--card);border-radius:14px;padding:18px 20px;border:2px solid var(--pe)}
+.box h4{margin:0 0 8px;font-family:var(--px);font-size:10px;color:var(--bl);font-weight:400}
+.box ul{margin:0;padding-left:18px}
+.box li{margin:4px 0}
+.handle{font-weight:600;color:var(--or)}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-top:22px;padding-bottom:10px}
+.gal figure{flex:none;margin:0;scroll-snap-align:start;max-width:92%}
+.gal img{height:min(380px,60vw);width:auto;border-radius:12px;border:2px solid var(--pe);background:#fff}
+.gal figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.ach{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.a{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px;position:relative;overflow:hidden}
+.a small{font-family:var(--px);font-size:9px;color:var(--ye)}
+.a strong{display:block;font:400 clamp(30px,4vw,44px)/1.1 Anton,sans-serif;margin:8px 0 2px}
+.a em{font-style:normal;font-weight:800;color:#5be08e}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.ach{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="sec" id="niveles" style="padding-bottom:0">
+ <div class="wrap">
+  <p class="lbl">Selección de nivel</p>
+  <h2>Proyectos destacados</h2>
+  <div class="ls" id="ls"></div>
+ </div>
+ <div class="wrap" id="lvls"></div>
+</section>
+
+<style>
+.inv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:32px}
+.slot{aspect-ratio:1;background:var(--card);border:3px solid var(--ink);border-radius:12px;display:grid;place-content:center;text-align:center;gap:10px;padding:10px;transition:transform .2s,box-shadow .2s}
+.slot:hover{transform:translateY(-4px);box-shadow:0 6px 0 var(--or)}
+.slot b{font:400 30px Anton,sans-serif;color:var(--or)}
+.slot span{font-weight:600;font-size:14px;line-height:1.3}
+@media(max-width:700px){.inv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="sec band" id="inventario">
+ <div class="wrap">
+  <p class="lbl">Inventario</p>
+  <h2>Herramientas equipadas</h2>
+  <div class="inv" id="inv"></div>
+ </div>
+</section>
+
+<style>
+.end{background:var(--or);color:#fff;text-align:center;padding:100px 0 80px}
+.end h2{color:#fff;font:400 clamp(56px,10vw,120px)/.95 Anton,sans-serif}
+.end p.c{font-size:clamp(18px,2.4vw,24px);font-weight:600;margin:20px 0 34px}
+.cnt{font-family:var(--px);font-size:13px;margin-bottom:20px}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;background:#fff;color:var(--or);box-shadow:0 5px 0 #a8401a}
+.btn.ghost{background:transparent;color:#fff;border:3px solid #fff;box-shadow:none}
+.mail{margin-top:22px;opacity:.9;font-size:15px}
+footer{padding:24px 20px;text-align:center;font-size:13px;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:12px;border:3px solid var(--ye);z-index:50;transition:transform .35s,opacity .35s;opacity:0;pointer-events:none;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.toast b{font-family:var(--px);font-size:10px;color:var(--ye);display:block;margin-bottom:4px}
+</style>
+<section class="end" id="contacto">
+ <div class="wrap">
+  <p class="cnt">Continue? <span class="blink">▶</span></p>
+  <h2>¡Trabajemos juntos!</h2>
+  <p class="c">Contame tu desafío y encontremos la mejor solución.</p>
+  <div class="btns">
+   <a class="btn" href="mailto:brunotofanelli@gmail.com">✉ Escribime</a>
+   <button class="btn ghost" id="copy" type="button">Copiar email</button>
+   <a class="btn ghost" href="https://www.instagram.com/brunotofanellidg/" target="_blank" rel="noopener">Instagram</a>
+   <a class="btn ghost" href="https://www.behance.net/" target="_blank" rel="noopener">Behance</a>
+  </div>
+  <p class="mail">brunotofanelli@gmail.com · @brunotofanellidg</p>
+ </div>
+</section>
+<footer>Bruno Tofanelli · Brand Designer · Diseñador UX/UI · 2026</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const exp=[
+ ['img/exp0.jpg','Desarrollo de marca personal para Carolina'],
+ ['img/exp1.jpg','Diseñador gráfico freelance · marroquinería deportiva'],
+ ['img/exp2.jpg','Diseñador gráfico en tienda de cosméticos'],
+ ['img/exp3.jpg','Diseñador gráfico autónomo']];
+$('#qs').innerHTML=exp.map(([i,t])=>`<article class="q"><img src="${i}" alt="" loading="lazy"><div><b>✓ Misión cumplida</b>${t}</div></article>`).join('');
+
+const L=[
+ {id:'stockin-lavanda',n:'Stockin Lavanda',rub:'Tienda de cosméticos',h:'@stockinlavandaok',cv:'img/sl_cover.jpg',area:'Diseño institucional y edición de videos',
+  t:['Creación de historias para interacción','Gestión de redes: Facebook, Instagram, TikTok y YouTube','Edición de videos y creación de flyers de cursos','Planificación de contenido','Cartelería interna y externa'],
+  o:['Mayor reconocimiento de marca'],tools:['Canva','CapCut','Meta Business Suite','TikTok','YouTube Studio'],
+  g:[['img/sl_work.jpg','Piezas para redes e historias'],['img/sl_video.jpg','Edición de videos · YouTube institucional']]},
+ {id:'barras-de-access',n:'Barras de Access',rub:'Terapias y cursos',h:'@barrasaccesscba',cv:'img/ba_cover.jpg',area:'Gestión de redes sociales',
+  t:['Creación de historias para interacción','Gestión de Instagram, Facebook y TikTok','Edición de videos y flyers de cursos','Planificación de contenido'],
+  tools:['CapCut','Meta Business Suite','TikTok'],g:[['img/ba_work.jpg','Contenido para feed y reels']],
+  st:[['Visualizaciones',21.6,' mil','45,8%'],['Alcance',6.9,' mil','27,4%'],['Interacciones',952,'','21,4%'],['Conversaciones',58,'','23,4%']]},
+ {id:'fitzone-arg',n:'FitZone Arg',rub:'Marroquinería deportiva',h:'@fitzonestore.arg',cv:'img/fz_cover.jpg',area:'Gestión de redes y ads',
+  t:['Edición de fotografías','Gestión de redes sociales para venta de marroquinería deportiva'],tools:['CapCut','Meta Business Suite'],
+  g:[['img/fz_work.jpg','Bolsos personalizados para clubes e instituciones']]},
+ {id:'nos-vemos-agency',n:'Nos Vemos Agency',rub:'Agencia',cv:'img/nv_cover.jpg',area:'Identidad y diseño gráfico',
+  t:['Creación de proposals','Creación de templates de propuestas']},
+ {id:'cesta-studio',n:'Cesta Studio',rub:'Estudio de marketing',h:'@cestastudio',cv:'img/cs_cover.jpg',area:'Identidad y diseño gráfico',
+  t:['Creación de marcas institucionales','Creación de marcas personales','Creación de proposals'],tools:['Canva','Meta Business Suite'],
+  g:[['img/cs_work.jpg','Proposals: marketing digital y posicionamiento'],['img/cs_logos1.jpg','Marcas personales: Jorge R. y Paula Giardi'],['img/cs_logos2.jpg','Identidades: Doña Pierina y Rumbal']]}];
+
+$('#ls').innerHTML=L.map((l,i)=>`<a class="lv" href="#${l.id}"><img src="${l.cv}" alt="" loading="lazy"><span><i>Nivel ${i+1}</i>${l.n}</span></a>`).join('');
+const li=a=>a?a.map(x=>`<li>${x}</li>`).join(''):'';
+$('#lvls').innerHTML=L.map((l,i)=>`<article class="level" id="${l.id}">
+ <div class="cover"><img src="${l.cv}" alt="${l.n}" loading="lazy"></div>
+ <div class="lh"><div><p class="px" style="margin:0 0 10px">Nivel ${i+1} · ${l.rub}</p><h3>${l.area}</h3>${l.h?`<p class="handle" style="margin:8px 0 0">${l.h}</p>`:''}</div><span class="ok">✓ Nivel superado</span></div>
+ <div class="cols">
+  <div class="box"><h4>Tareas</h4><ul>${li(l.t)}</ul></div>
+  ${l.o?`<div class="box"><h4>Objetivo</h4><ul>${li(l.o)}</ul></div>`:''}
+  ${l.tools?`<div class="box"><h4>Herramientas</h4><ul>${li(l.tools)}</ul></div>`:''}
+ </div>
+ ${l.st?`<p class="lbl" style="margin-top:28px">Logros desbloqueados</p><div class="ach">${l.st.map(s=>`<div class="a"><small>★ ${s[0]}</small><strong data-v="${s[1]}" data-u="${s[2]}">0</strong><em>▲ ${s[3]}</em></div>`).join('')}</div>`:''}
+ ${l.g?`<div class="gal">${l.g.map(([s,c])=>`<figure><img src="${s}" alt="${c}" loading="lazy"><figcaption>${c}</figcaption></figure>`).join('')}</div>`:''}
+</article>`).join('');
+
+const tools=[['Cv','Canva'],['Cc','CapCut'],['M','Meta Business Suite'],['Tk','TikTok'],['Yt','YouTube Studio']];
+$('#inv').innerHTML=tools.map(([a,b])=>`<div class="slot"><b>${a}</b><span>${b}</span></div>`).join('');
+
+const xp=$('#xp'),xpl=$('#xpl');
+const onS=()=>{const h=document.documentElement,p=Math.round(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100);xp.style.width=p+'%';xpl.textContent=p>=99?'XP MAX ★':'XP '+p+'%'};
+addEventListener('scroll',onS,{passive:true});onS();
+
+const t=$('#toast');let tt;
+const toast=(h,m)=>{t.innerHTML=`<div><b>${h}</b>${m}</div>`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+
+const cnt=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cnt.unobserve(e.target);
+ const el=e.target,v=+el.dataset.v,u=el.dataset.u,d=v%1?1:0,t0=performance.now();
+ const step=n=>{const k=Math.min(1,(n-t0)/1200);el.textContent=(v*(1-(1-k)**3)).toFixed(d).replace('.',',')+u;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+ if(el===document.querySelector('.a strong'))toast('Logro desbloqueado','Barras de Access: +45,8% de visualizaciones');
+}),{threshold:.6});
+document.querySelectorAll('.a strong').forEach(x=>cnt.observe(x));
+
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('brunotofanelli@gmail.com');toast('Item obtenido','Email copiado: brunotofanelli@gmail.com')}catch(e){toast('Email','brunotofanelli@gmail.com')}});
+
+let c=0;$('#cloud').addEventListener('click',e=>{e.preventDefault();if(++c===5){c=0;toast('Logro secreto','Encontraste la nube escondida. Bruno ya te cae bien.')}});
+const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let k=0;
+addEventListener('keydown',e=>{k=e.key===K[k]?k+1:(e.key===K[0]?1:0);if(k===K.length){k=0;toast('Código secreto','+30 vidas de creatividad. Ahora sí: escribile a Bruno.');location.hash='contacto'}});
+}
+</script>
+<a class="demo-edit" href="panel.html" title="Abrir el panel de edición (demo)">✎ Editar mi portfolio</a>
+<style>.demo-edit{position:fixed;right:16px;bottom:16px;z-index:60;background:#2a1710;color:#fff8f3;font:600 13px/1 Poppins,sans-serif;text-decoration:none;padding:12px 16px;border-radius:99px;border:2px solid #e2652a;box-shadow:4px 4px 0 #e2652a}.demo-edit:hover{transform:translateY(-2px)}</style>
+<script>
+(function(){try{var d=JSON.parse(localStorage.getItem("bruno-demo-inicio")||"null");if(!d)return;
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var set=function(k,v,html){var el=document.querySelector('[data-edit="'+k+'"]');if(el&&v!=null&&v!=="")el.innerHTML=html?v:esc(v)};
+set("kicker",d.kicker);set("titulo",d.titulo?esc(d.titulo).replace(/\n/g,"<br>"):"",true);set("rol",d.rol);set("sub",d.sub);set("boton",d.boton);
+if(d.chips){var c=document.querySelector('[data-edit="chips"]');if(c)c.innerHTML=d.chips.split(",").map(function(x){x=x.trim();return x?'<span class="chip">'+esc(x)+'</span>':""}).join("")}
+}catch(e){}})();
+</script>
+</body>
+</html>

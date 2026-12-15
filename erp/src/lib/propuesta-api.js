@@ -1,6 +1,6 @@
 import { getToken } from "./erp-api.js";
 
-export async function enviarPropuesta({ proyectoId, pdfUrl, demoUrl, mensaje, email }) {
+export async function enviarPropuesta({ proyectoId, pdfUrl, demoUrl, mensaje, email, opciones }) {
   const token = getToken();
   const res = await fetch("/api/propuesta/enviar", {
     method: "POST",
@@ -8,7 +8,7 @@ export async function enviarPropuesta({ proyectoId, pdfUrl, demoUrl, mensaje, em
       "Content-Type": "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
-    body: JSON.stringify({ proyectoId, pdfUrl, demoUrl, mensaje, email }),
+    body: JSON.stringify({ proyectoId, pdfUrl, demoUrl, mensaje, email, opciones }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || "No se pudo enviar la propuesta.");

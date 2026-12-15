@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel de edición · Portfolio Bruno Tofanelli (demo)</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8f3;--ink:#2a1710;--soft:#6b4a3c;--or:#e2652a;--pe:#f4c3a6;--card:#fff;--px:"Press Start 2P",monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif}
+.top{background:var(--ink);color:var(--bg);padding:14px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top b{font-family:var(--px);font-size:11px;color:var(--pe)}
+.top a{color:var(--bg);font-size:13px}
+.demo{background:var(--or);color:#fff;font-family:var(--px);font-size:9px;padding:6px 10px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:28px 20px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px}
+nav{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:14px;align-self:start}
+nav div{padding:10px 12px;border-radius:10px;font-weight:600;color:var(--soft);display:flex;justify-content:space-between;gap:8px}
+nav div.on{background:var(--pe);color:var(--ink)}
+nav small{font-size:10px;font-family:var(--px);color:var(--soft);opacity:.7}
+main{background:var(--card);border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--or);padding:26px}
+h1{font-size:24px;margin:0 0 4px}
+.hint{color:var(--soft);font-size:13px;margin:0 0 20px}
+label{display:block;font-family:var(--px);font-size:9px;color:var(--soft);margin:18px 0 8px}
+input,textarea{width:100%;border:2px solid var(--pe);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
+input:focus,textarea:focus{outline:none;border-color:var(--or)}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+button,.btn{border:0;border-radius:99px;padding:12px 18px;font:600 14px Poppins,sans-serif;cursor:pointer;text-decoration:none}
+.save{background:var(--or);color:#fff}
+.ghost{background:transparent;border:2px solid var(--ink);color:var(--ink)}
+.ok{color:#2bb55f;font-weight:600;font-size:13px;align-self:center;opacity:0;transition:opacity .3s}
+.prev{margin-top:26px;border-top:2px dashed var(--pe);padding-top:18px}
+.prev .k{font-family:var(--px);font-size:9px;opacity:.85;margin:0 0 10px}
+.prev h2{font-size:30px;line-height:1.05;margin:0;color:var(--or)}
+.prev .r{font-weight:600;margin:10px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid var(--ink);border-radius:99px;padding:3px 12px;font-size:12px;font-weight:600}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top"><b>Panel · Bruno Tofanelli</b><span class="demo">MODO DEMO</span><a href="index.html">← Volver al portfolio</a></div>
+<div class="wrap">
+ <nav>
+  <div class="on">Inicio <small>activo</small></div>
+  <div>Ficha de jugador <small>plan 2</small></div>
+  <div>Proyectos <small>plan 2</small></div>
+  <div>Logros <small>plan 2</small></div>
+  <div>Inventario <small>plan 2</small></div>
+  <div>Contacto <small>plan 2</small></div>
+ </nav>
+ <main>
+  <h1>Pantalla de inicio</h1>
+  <p class="hint">Cambiá los textos y tocá “Guardar y ver”. En esta demo los cambios quedan solo en este navegador; en el panel real se publican para todos.</p>
+  <label for="kicker">Frase arriba del título</label><input id="kicker">
+  <label for="titulo">Título (Enter para salto de línea)</label><textarea id="titulo" style="min-height:64px"></textarea>
+  <label for="rol">Rol</label><input id="rol">
+  <label for="sub">Presentación</label><textarea id="sub"></textarea>
+  <label for="chips">Especialidades (separadas por coma)</label><input id="chips">
+  <label for="boton">Texto del botón</label><input id="boton">
+  <div class="row">
+   <button class="save" id="guardar">Guardar y ver</button>
+   <button class="ghost" id="restaurar">Restaurar original</button>
+   <span class="ok" id="ok">✓ Guardado</span>
+  </div>
+  <div class="prev" aria-live="polite">
+   <p class="k" id="p-kicker"></p><h2 id="p-titulo"></h2><p class="r" id="p-rol"></p><p id="p-sub" style="margin:0"></p><div class="chips" id="p-chips"></div>
+  </div>
+ </main>
+</div>
+<script>
+var KEY="bruno-demo-inicio";
+var ORIG={kicker:"Jugador 1 listo",titulo:"Hola,\nsoy Bruno",rol:"Brand Designer · Diseñador UX/UI",sub:"Más de 5 años construyendo marcas, sistemas editoriales y comunidades en redes.",chips:"Branding, Redes Sociales, Diseño Web, Motion Graphics",boton:"Press start"};
+var F=Object.keys(ORIG);
+function load(){var d={};try{d=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}F.forEach(function(k){document.getElementById(k).value=d[k]!=null?d[k]:ORIG[k]});prev()}
+function val(){var d={};F.forEach(function(k){d[k]=document.getElementById(k).value});return d}
+function prev(){var d=val();document.getElementById("p-kicker").textContent=d.kicker;var t=document.getElementById("p-titulo");t.textContent="";d.titulo.split("\n").forEach(function(l,i){if(i)t.appendChild(document.createElement("br"));t.appendChild(document.createTextNode(l))});
+document.getElementById("p-rol").textContent=d.rol;document.getElementById("p-sub").textContent=d.sub;var c=document.getElementById("p-chips");c.textContent="";d.chips.split(",").forEach(function(x){x=x.trim();if(!x)return;var s=document.createElement("span");s.className="chip";s.textContent=x;c.appendChild(s)})}
+F.forEach(function(k){document.getElementById(k).addEventListener("input",prev)});
+document.getElementById("guardar").onclick=function(){localStorage.setItem(KEY,JSON.stringify(val()));var o=document.getElementById("ok");o.style.opacity=1;setTimeout(function(){location.href="index.html#inicio"},600)};
+document.getElementById("restaurar").onclick=function(){localStorage.removeItem(KEY);load()};
+load();
+</script>
+</body>
+</html>

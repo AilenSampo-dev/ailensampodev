@@ -32,6 +32,12 @@ export const FACTURACION_TEMPLATES = {
     mes: "2026-10",
     previewPath: "/facturacion/stockin-lavanda/2026-10/detalle-servicios.html",
   },
+  "stockin-lavanda-2026-11": {
+    archivo: "stockin-lavanda-2026-11.html",
+    titulo: "Licencia de uso — Mes 5",
+    mes: "2026-11",
+    previewPath: "/facturacion/stockin-lavanda/2026-11/detalle-servicios.html",
+  },
 };
 
 const cache = new Map();

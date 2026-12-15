@@ -131,7 +131,7 @@ export default function ResponderPropuestaPage({ token }) {
         <div className="pp-done">
           <div className="big" style={{ background: ok ? `${t.mintBg}` : `${t.pink}22`, color: ok ? "#14614f" : t.pink }}>{ok ? "✓" : "·"}</div>
           <h1>{ok ? "¡Propuesta aprobada!" : "Recibimos tu respuesta"}</h1>
-          {ok && resp.modalidad && <p className="pp-kick" style={{ margin: "0 0 14px", color: t.pink }}>Modalidad: {resp.modalidad === "compra" ? "Compra" : "Suscripción"}</p>}
+          {ok && resp.modalidad && <p className="pp-kick" style={{ margin: "0 0 14px", color: t.pink }}>{(datos.opciones || []).find((o) => o.id === resp.modalidad)?.label || resp.modalidad}</p>}
           <p className="lead">
             {ok
               ? "Muchas gracias por la confianza. Dentro de las próximas 48 horas hábiles me comunicaré para coordinar el contrato y el inicio del proyecto."
@@ -187,12 +187,12 @@ export default function ResponderPropuestaPage({ token }) {
           <>
             <label>Modalidad de contratación</label>
             <div className="pp-opts" role="radiogroup" aria-label="Modalidad">
-              <button type="button" role="radio" aria-checked={modalidad === "compra"} className={`pp-opt ok pp-mod${modalidad === "compra" ? " on" : ""}`} onClick={() => setModalidad("compra")}>
-                Compra<small>Se abona la implementación; los primeros 6 meses de servicio quedan bonificados</small>
-              </button>
-              <button type="button" role="radio" aria-checked={modalidad === "suscripcion"} className={`pp-opt ok pp-mod${modalidad === "suscripcion" ? " on" : ""}`} onClick={() => setModalidad("suscripcion")}>
-                Suscripción<small>Sin pago inicial; cuota mensual con recargo del 20% y permanencia de 24 meses</small>
-              </button>
+              {(datos.opciones || []).map((o) => (
+                <button key={o.id} type="button" role="radio" aria-checked={modalidad === o.id} className={`pp-opt ok pp-mod${modalidad === o.id ? " on" : ""}`} onClick={() => setModalidad(o.id)}>
+                  {o.label}
+                  {o.detalle && <small>{o.detalle}</small>}
+                </button>
+              ))}
             </div>
           </>
         )}

@@ -61,6 +61,21 @@ const STOCKIN_MESES = [
     },
     notas: "Alcance nuevo bonificado USD 0 + Elixio Coins bonificado USD 0 + licencia mes 4 USD 1.500.",
   },
+  {
+    mes: "2026-11",
+    etapa: "Licencia de uso — Mes 5 · ERP + Elixio Coins nov–dic 2026",
+    servicioDesde: "2026-11-13",
+    servicioHasta: "2026-12-11",
+    documentoDetalle: {
+      numero: "DS-2026-011",
+      templateKey: "stockin-lavanda-2026-11",
+    },
+    importe: {
+      moneda: "USD",
+      total: "1500",
+    },
+    notas: "Alcance nuevo (portal distribuidores, notificaciones, monitoreo competencia) bonificado USD 0 + Elixio Coins bonificado USD 0 + licencia mes 5 USD 1.500.",
+  },
 ];
 
 export function esClienteStockin(cliente) {
