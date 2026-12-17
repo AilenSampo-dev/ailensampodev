@@ -2,7 +2,6 @@ import crypto from "crypto";
 import { loadErpData, saveErpData, isCloudBackupEnabled } from "./supabase-erp.js";
 import { publicAppUrl } from "./contrato-publico.js";
 import { estadoLegacyDesdePipeline } from "../src/lib/proyecto-etapas.js";
-import { parseOpciones, opcionesDe, labelOpcion } from "../src/lib/propuesta-opciones.js";
 import {
   enviarEnlacePropuestaBrevo,
   avisarRespuestaPropuestaBrevo,
@@ -112,10 +111,9 @@ export function pipelineAlEnviar(proyecto, { demoUrl }) {
 }
 
 /** Al responder: deja la respuesta en notas de "Enviada"; si aprueba, pasa a Negociación. */
-export function pipelineAlResponder(proyecto, { decision, modalidad, nombre, comentario, fechaTxt }) {
-  const modTxt = labelOpcion(proyecto.propuesta, modalidad);
+export function pipelineAlResponder(proyecto, { decision, nombre, comentario, fechaTxt }) {
   return conPipeline(proyecto, (pl) => {
-    const txt = `Respuesta del cliente: ${decision === "aprobada" ? `APROBADA (${modTxt || "sin modalidad"})` : "NO aprobada"} por ${nombre} (${fechaTxt})${comentario ? ` — "${comentario}"` : ""}`;
+    const txt = `Respuesta del cliente: ${decision === "aprobada" ? "APROBADA" : "NO aprobada"} por ${nombre} (${fechaTxt})${comentario ? ` — "${comentario}"` : ""}`;
     const env = { ...(pl.datos.enviada || {}) };
     env.notas = env.notas ? `${env.notas}\n${txt}` : txt;
     pl.datos.enviada = env;
@@ -123,7 +121,7 @@ export function pipelineAlResponder(proyecto, { decision, modalidad, nombre, com
   });
 }
 
-export async function enviarPropuestaAlCliente({ proyectoId, pdfUrl, demoUrl, mensaje, email, opciones }, env = process.env) {
+export async function enviarPropuestaAlCliente({ proyectoId, pdfUrl, demoUrl, mensaje, email }, env = process.env) {
   if (!isCloudBackupEnabled(env)) throw fail("Configurá Supabase para enviar propuestas con enlace al cliente.", 503);
 
   const data = await loadErpData(env);
@@ -153,7 +151,6 @@ export async function enviarPropuestaAlCliente({ proyectoId, pdfUrl, demoUrl, me
     pdfUrl: pdf,
     demoUrl: demo,
     mensaje: String(mensaje || "").slice(0, 2000),
-    opciones: parseOpciones(opciones),
     enviadoAt: ahora,
     enviadoA: to,
     vistaAt: reusar ? prev.vistaAt || null : null,
@@ -181,7 +178,7 @@ export async function enviarPropuestaAlCliente({ proyectoId, pdfUrl, demoUrl, me
   return { ok: true, to, url, propuesta, proyecto: data.proyectos[idx] };
 }
 
-export async function obtenerPropuestaPublica(token, env = process.env) {
+export async function obtenerPropuestaPublica(token, env = process.env, { vistaPrevia = false } = {}) {
   if (!isCloudBackupEnabled(env)) throw fail("Servicio no disponible.", 503);
 
   const data = await loadErpData(env);
@@ -191,7 +188,8 @@ export async function obtenerPropuestaPublica(token, env = process.env) {
   const p = proyecto.propuesta;
 
   // Primera apertura: queda registrada para ver en el ERP cuándo la miró.
-  if (!p.vistaAt && p.estado === "enviada") {
+  // La vista previa del ERP no marca la propuesta como vista.
+  if (!vistaPrevia && !p.vistaAt && p.estado === "enviada") {
     try {
       const idx = data.proyectos.findIndex((x) => x.id === proyecto.id);
       const ahora = new Date().toISOString();
@@ -209,10 +207,9 @@ export async function obtenerPropuestaPublica(token, env = process.env) {
     mensaje: p.mensaje || "",
     pdfUrl: p.pdfUrl || "",
     demoUrl: p.demoUrl || "",
-    opciones: opcionesDe(p),
     estado: p.estado,
     respuesta: p.respuesta
-      ? { decision: p.respuesta.decision, modalidad: p.respuesta.modalidad || null, nombre: p.respuesta.nombre, fecha: p.respuesta.fecha }
+      ? { decision: p.respuesta.decision, nombre: p.respuesta.nombre, fecha: p.respuesta.fecha }
       : null,
   };
 }
@@ -222,7 +219,6 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const decision = String(body.decision || "").trim();
   const nombre = String(body.nombre || "").trim().slice(0, 120);
   const comentario = String(body.comentario || "").trim().slice(0, 2000);
-  const modalidad = decision === "aprobada" ? String(body.modalidad || "").trim() : "";
 
   if (!token) throw fail("Enlace inválido.", 400);
   if (!DECISIONES[decision]) throw fail("Elegí si aprobás o no la propuesta.", 400);
@@ -234,13 +230,10 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const { proyecto, cliente } = found;
   const p = proyecto.propuesta;
   if (p.respuesta) throw fail("Ya registramos tu respuesta a esta propuesta.", 400);
-  if (decision === "aprobada" && !opcionesDe(p).some((o) => o.id === modalidad)) throw fail("Elegí una de las opciones de contratación.", 400);
-  const modLabel = labelOpcion(p, modalidad);
 
   const ahora = new Date();
   const respuesta = {
     decision,
-    modalidad: modalidad || null,
     nombre,
     comentario,
     fecha: ahora.toISOString(),
@@ -252,7 +245,7 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const idx = data.proyectos.findIndex((x) => x.id === proyecto.id);
   data.proyectos[idx] = pipelineAlResponder(
     { ...proyecto, propuesta: { ...p, estado: decision, respuesta, actualizadoAt: ahora.toISOString() } },
-    { decision, modalidad, nombre, comentario, fechaTxt }
+    { decision, nombre, comentario, fechaTxt }
   );
   await saveErpData(data, env);
   let avisoError = null;
@@ -260,7 +253,6 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
     await avisarRespuestaPropuestaBrevo(
       {
         decision,
-        modalidad: modLabel,
         nombre,
         comentario,
         fecha: fechaTxt,
@@ -278,11 +270,11 @@ export async function responderPropuestaPublica(body, req, env = process.env) {
   const to = p.enviadoA || emailCliente(cliente);
   if (to) {
     try {
-      await confirmarRespuestaClienteBrevo({ to, nombre, decision, modalidad: modLabel, proyecto: proyecto.nombre, cliente: cliente?.negocio || "" }, env);
+      await confirmarRespuestaClienteBrevo({ to, nombre, decision, proyecto: proyecto.nombre, cliente: cliente?.negocio || "" }, env);
     } catch {
       /* la respuesta ya quedó registrada */
     }
   }
 
-  return { ok: true, decision, modalidad, fecha: fechaTxt, avisoError };
+  return { ok: true, decision, fecha: fechaTxt, avisoError };
 }

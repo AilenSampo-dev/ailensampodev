@@ -38,9 +38,10 @@ export async function handlePropuestaEnviar(req, res, env = process.env) {
 export async function handlePropuestaPublico(req, res, env = process.env) {
   try {
     if (req.method === "GET") {
-      const token = new URL(req.url, "http://localhost").searchParams.get("token");
+      const qs = new URL(req.url, "http://localhost").searchParams;
+      const token = qs.get("token");
       if (!token) return json(res, 400, { error: "Token requerido." });
-      return json(res, 200, await obtenerPropuestaPublica(token, env));
+      return json(res, 200, await obtenerPropuestaPublica(token, env, { vistaPrevia: qs.has("vista-previa") }));
     }
     if (req.method === "POST") {
       const body = await readJsonBody(req);

@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { X, Send, Copy, Presentation } from "lucide-react";
+import { X, Send, Copy, Presentation, Eye } from "lucide-react";
 import { enviarPropuesta } from "../lib/propuesta-api.js";
-import { opcionesATexto, labelOpcion } from "../lib/propuesta-opciones.js";
 
 const t = {
   paper: "#FFFFFF",
@@ -65,7 +64,6 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
     p?.mensaje ||
       `Tal como conversamos, le comparto la propuesta para ${cliente?.negocio || "su empresa"} junto con una demo navegable del proyecto terminado.`
   );
-  const [opciones, setOpciones] = useState(opcionesATexto(p?.opciones));
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const [ok, setOk] = useState(null);
@@ -79,7 +77,7 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
     setEnviando(true);
     setError(null);
     try {
-      const r = await enviarPropuesta({ proyectoId: proyecto.id, pdfUrl, demoUrl, mensaje, email, opciones });
+      const r = await enviarPropuesta({ proyectoId: proyecto.id, pdfUrl, demoUrl, mensaje, email });
       setOk(r);
       onSave(r.proyecto || { ...proyecto, propuesta: r.propuesta });
     } catch (e) {
@@ -130,7 +128,6 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
               <div style={{ marginTop: 8, paddingTop: 8, borderTop: `1px solid ${t.line}` }}>
                 <div>
                   <strong>{p.respuesta.nombre}</strong> respondió el {fecha(p.respuesta.fecha)}
-                  {p.respuesta.modalidad && <> · modalidad <strong>{labelOpcion(p, p.respuesta.modalidad) || p.respuesta.modalidad}</strong></>}
                 </div>
                 {p.respuesta.comentario && <div style={{ marginTop: 4, whiteSpace: "pre-line" }}>“{p.respuesta.comentario}”</div>}
               </div>
@@ -139,6 +136,11 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
               <button onClick={copiar} style={{ marginTop: 10, background: "transparent", border: `1px solid ${t.line}`, borderRadius: 99, padding: "4px 10px", fontSize: 11, color: t.plum, display: "flex", alignItems: "center", gap: 4 }}>
                 <Copy size={11} /> {copiado ? "Copiado" : "Copiar enlace del cliente"}
               </button>
+            )}
+            {link && (
+              <a href={`${link}?vista-previa=1`} target="_blank" rel="noreferrer" style={{ marginTop: 8, border: `1px solid ${t.line}`, borderRadius: 99, padding: "4px 10px", fontSize: 11, color: t.plum, display: "inline-flex", alignItems: "center", gap: 4, textDecoration: "none" }}>
+                <Eye size={11} /> Vista previa (sin registrar respuesta)
+              </a>
             )}
           </div>
         )}
@@ -156,11 +158,6 @@ export default function PropuestaModal({ proyecto, cliente, onSave, onClose }) {
             </div>
             <Label>Mensaje</Label>
             <textarea style={{ ...inputStyle, minHeight: 96, resize: "vertical" }} value={mensaje} onChange={(e) => setMensaje(e.target.value)} />
-            <Label>Opciones al aprobar</Label>
-            <textarea style={{ ...inputStyle, minHeight: 72, resize: "vertical", fontSize: 13 }} value={opciones} onChange={(e) => setOpciones(e.target.value)} />
-            <div style={{ fontSize: 12, color: t.faint, marginTop: 6 }}>
-              Una por línea: <span style={{ fontFamily: t.fMono }}>Nombre | detalle</span>. El cliente elige una al aprobar.
-            </div>
 
             {error && <div style={{ color: t.pink, fontSize: 13, marginTop: 12 }}>{error}</div>}
             {ok && <div style={{ color: t.mint, fontSize: 13, marginTop: 12 }}>Enviada a {ok.to}. Te llega un mail cuando responda.</div>}
