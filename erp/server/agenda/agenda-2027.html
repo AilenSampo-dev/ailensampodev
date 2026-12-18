@@ -348,7 +348,7 @@ wk.addEventListener('keydown',e=>{if(!RO&&e.key==='Enter'&&e.target.classList.co
 
 function undo(){if(!hist.length)return;st=JSON.parse(hist.pop());save();document.querySelectorAll('[data-t]').forEach(el=>{if(hasT(el.dataset.t))el.textContent=st.texts[el.dataset.t]});render()}
 $('undo').onclick=undo;
-$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;save();render()};
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(RO)ownMode=true;st.mode=b.dataset.m;save();render()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.activeElement.isContentEditable&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
 $('reset').onclick=()=>{push();const m=st.mode;st=plan();st.mode=m;save();location.hash='';render();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=el.defaultText||el.textContent})};
 document.querySelectorAll('[data-t]').forEach(el=>el.defaultText=el.textContent);
@@ -377,13 +377,18 @@ $('cList').onclick=async e=>{const b=e.target.closest('[data-res]');if(!b)return
 $('cForm').onsubmit=async e=>{e.preventDefault();const texto=$('cTxt').value.trim();if(!texto){$('cMsg').textContent='Escribí un comentario.';return}
 $('cSend').disabled=true;$('cMsg').textContent='Enviando…';
 try{const d=await api('/api/agenda/comentarios',{method:'POST',body:JSON.stringify({semana:cTarget,texto})});comentarios.push(d.comentario);$('cTxt').value='';$('cMsg').textContent='Enviado.';refreshAll()}catch(err){$('cMsg').textContent=err.message}finally{$('cSend').disabled=false}};
+let lastUpd=null,ownMode=false;
+async function poll(){if(!cloudReady||document.hidden)return;
+try{const d=await api('/api/agenda/data');comentarios=d.comentarios||[];
+if(RO&&d.data&&d.updated_at!==lastUpd){const m=st.mode;st=norm(d.data);if(ownMode)st.mode=m;lastUpd=d.updated_at;applyTexts()}
+refreshAll()}catch(e){}}
 async function loadCloud(){
 try{const d=await api('/api/agenda/data');comentarios=d.comentarios||[];
 if(d.data){st=norm(d.data);hist=[];if(ADMIN)try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 cloudReady=true;
 if(ADMIN&&!d.data)save();
 if(ADMIN)status('Guardado en la nube');
-if(RO)st.mode=iso(new Date())<'2027-03-01'?'verano':'escuela';
+lastUpd=d.updated_at;
 applyTexts();refreshAll();
 }catch(e){status(ADMIN?'Sin conexión con la nube: '+e.message:e.message)}
 }
@@ -392,6 +397,7 @@ if(CLOUD){
 if(RO){document.body.classList.add('ro');for(const id of['top','plata','reglas','compartir'])$(id).hidden=true;document.querySelector('.tools').hidden=true;$('roHint').hidden=false;$('cAs').textContent='Comentás como '+(CTX.nombre||'')}
 else{$('cAs').textContent='Comentás como Ailén';$('compartir').hidden=false;loadLinks()}
 loadCloud();
+setInterval(poll,20000);document.addEventListener('visibilitychange',poll);
 $('year').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(b)openC('m:'+b.dataset.mc)});
 $('week').addEventListener('click',e=>{if(!RO)return;const el=e.target.closest('.blk');if(el)openC('b:'+st.mode+':'+el.dataset.id)});
 $('week').addEventListener('keydown',e=>{if(RO&&e.key==='Enter'&&e.target.classList.contains('blk'))openC('b:'+st.mode+':'+e.target.dataset.id)});
