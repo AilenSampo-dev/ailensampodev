@@ -5,6 +5,12 @@ import {
   handleCalendarioAccesos,
 } from "./server/calendario-api-handlers.js";
 import {
+  handleAgendaPage,
+  handleAgendaData,
+  handleAgendaComentarios,
+  handleAgendaAccesos,
+} from "./server/agenda-api-handlers.js";
+import {
   handleAuthLogin,
   handleErpData,
   handleErpHealth,
@@ -38,6 +44,10 @@ const ROUTES = {
   "/api/calendario/img": handleCalendarioImg,
   "/api/calendario/comentarios": handleCalendarioComentarios,
   "/api/calendario/accesos": handleCalendarioAccesos,
+  "/api/agenda/page": handleAgendaPage,
+  "/api/agenda/data": handleAgendaData,
+  "/api/agenda/comentarios": handleAgendaComentarios,
+  "/api/agenda/accesos": handleAgendaAccesos,
 };
 
 /** Dev: auth + backup ERP vía middleware Vite */
@@ -49,6 +59,9 @@ export function erpApiPlugin() {
       server.middlewares.use((req, _res, next) => {
         const m = req.url?.match(/^\/calendario\/([A-Za-z0-9_-]+)\/?(\?.*)?$/);
         if (m && m[1] !== "index.html") req.url = "/calendario/index.html";
+        // Igual que el rewrite de vercel.json: /agenda/<link> → página de la agenda (la sirve la API, con el link).
+        const a = req.url?.match(/^\/agenda\/([A-Za-z0-9_-]{16,64})\/?(\?.*)?$/);
+        if (a) req.url = `/api/agenda/page?t=${a[1]}`;
         next();
       });
       server.middlewares.use(async (req, res, next) => {

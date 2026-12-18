@@ -4,6 +4,10 @@
 // (mismo código que antes, sin cambios) y vercel.json manda /api/* acá.
 // Para sumar una ruta: crear server/endpoints/<grupo>/<nombre>.js y agregarla a ROUTES.
 import h_addendum_enviar from "../server/endpoints/addendum/enviar.js";
+import h_agenda_accesos from "../server/endpoints/agenda/accesos.js";
+import h_agenda_comentarios from "../server/endpoints/agenda/comentarios.js";
+import h_agenda_data from "../server/endpoints/agenda/data.js";
+import h_agenda_page from "../server/endpoints/agenda/page.js";
 import h_addendum_publico from "../server/endpoints/addendum/publico.js";
 import h_auth_login from "../server/endpoints/auth/login.js";
 import h_auth_status from "../server/endpoints/auth/status.js";
@@ -26,6 +30,10 @@ import h_propuesta_publico from "../server/endpoints/propuesta/publico.js";
 const ROUTES = {
   "/api/addendum/enviar": h_addendum_enviar,
   "/api/addendum/publico": h_addendum_publico,
+  "/api/agenda/accesos": h_agenda_accesos,
+  "/api/agenda/comentarios": h_agenda_comentarios,
+  "/api/agenda/data": h_agenda_data,
+  "/api/agenda/page": h_agenda_page,
   "/api/auth/login": h_auth_login,
   "/api/auth/status": h_auth_status,
   "/api/calendario/accesos": h_calendario_accesos,

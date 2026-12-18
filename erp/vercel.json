@@ -13,6 +13,10 @@
       "destination": "/calendario/index.html"
     },
     {
+      "source": "/agenda/:token",
+      "destination": "/api/router?__path=agenda/page&t=:token"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

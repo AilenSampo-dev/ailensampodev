@@ -58,6 +58,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .k-gym{background:var(--orange);color:#fff}
 .key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
 .key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .scroll{overflow-x:auto}
 .weekwrap{min-width:640px}
 .bar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:18px;font-size:13px;font-weight:800}
@@ -116,9 +118,11 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 
 <section class="band" id="semana">
 <div class="in">
-<h2>Tu semana tipo, desde marzo</h2>
-<p data-t="wk" contenteditable>La construcción va siempre a la mañana, que es tu mejor cabeza. Stockin, Sofía y lo administrativo van a la tarde, desde las 16. El viernes queda de colchón para lo que se atrasó.</p>
+<h2 id="wkT">Tu semana tipo con escuela</h2>
+<div id="modes" class="modes"><button data-m="escuela">Con escuela (mar a dic)</button><button data-m="verano">Verano (ene a mar)</button></div>
+<p data-t="wk" contenteditable>La construcción va siempre a la mañana, que es tu mejor cabeza. Stockin, Sofía y lo administrativo van a la tarde, desde las 16. El viernes queda de colchón para lo que se atrasó. En verano, sin escuela ni traslados, la tarde se estira hasta las 18:30 y las mañanas van al ERP base.</p>
 <div class="scroll"><div class="weekwrap"><div class="week" id="week"></div></div></div>
+<p class="note" id="wkTot"></p>
 <div class="key" id="key"></div>
 <div class="bar" id="bar" aria-label="Reparto de horas de trabajo"></div>
 <p class="note" data-t="wknote" contenteditable>El retiro de Augusto a las 18:30 todavía no está definido. Si lo hace siempre Santi, no ganás horas de trabajo pero sí la tarde sin cortes, que es lo que cuida tu energía.</p>
@@ -198,6 +202,17 @@ blocks:[
 ...life(2),...recarga(2,1),B(2,t(7,30),t(12),'build','Construcción','4,5 h'),B(2,t(16),t(17,45),'sofia','Sofía','proyecto juntas'),
 ...life(3),...recarga(3,0),B(3,t(7,30),t(12),'build','Construcción','4,5 h'),B(3,t(16),t(17,30),'sls','Stockin','1,5 h'),
 ...life(4),...recarga(4,1),B(4,t(7,30),t(9,30),'sell','Ventas, propuestas, tu app','2 h'),B(4,t(9,30),t(10,30),'sofia','Sofía','1 h'),B(4,t(10,30),t(12),'buf','Colchón','lo que se atrasó'),B(4,t(16),t(17),'light','Facturación y planificar','1 h')],
+verano:[
+...[0,1,2,3,4].flatMap(d=>[B(d,t(7,30),t(8),'life','Desayuno','sin apuro'),B(d,t(12,30),t(14),'life','Almuerzo'),B(d,t(18,30),t(19,40),'life','Familia y compras')]),
+...[0,2,4].flatMap(d=>[B(d,t(14),t(15,30),'life','Recarga'),B(d,t(15,30),t(16),'gym','Gimnasia')]),
+...[1,3].map(d=>B(d,t(14),t(16),'life','Recarga')),
+...[0,1,2,3,4].map(d=>B(d,t(8),t(12,30),'build','ERP base','4,5 h')),
+B(0,t(16),t(18,30),'sls','Stockin','2,5 h'),
+B(1,t(16),t(18,30),'sell','Ventas: Mash y consultora','2,5 h'),
+B(2,t(16),t(18,30),'sofia','Sofía','2,5 h'),
+B(3,t(16),t(18,30),'sls','Stockin','2,5 h'),
+B(4,t(16),t(17),'light','Facturación y planificar','1 h'),
+B(4,t(17),t(18,30),'buf','Colchón','1,5 h')],
 months:[
 ['Enero','vida','Vacaciones y arranque',['1 al 15: vacaciones','Desde el 18: a pleno, sin traslados','Retomar Mash y mandar la demo a la consultora','Empezar el ERP base']],
 ['Febrero','base','Terminar el ERP base y vender',['ERPDEMO queda como producto configurable','Stockin baja a 5 h','Ajuste semestral de la licencia de Stockin','Firmar el cliente 1 para marzo']],
@@ -216,6 +231,10 @@ texts:{}}}
 let st,hist=[];
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.blocks)st=plan();
+if(!st.verano){const p0=plan();st.verano=p0.verano}
+st.mode=st.mode||'escuela';
+const W=()=>st.mode==='verano'?st.verano:st.blocks;
+const setW=v=>{if(st.mode==='verano')st.verano=v;else st.blocks=v};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const push=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -225,14 +244,18 @@ const fmtH=x=>(Math.round(x*100)/100).toLocaleString('es-AR')+' h';
 const C={vida:'var(--mint)',base:'var(--yellow)',obra:'var(--pink)',cierre:'var(--lilacS)'};
 
 function render(){
-const tot={};st.blocks.forEach(b=>{tot[b.k]=(tot[b.k]||0)+(b.b-b.a)});
-const work=WORK.reduce((s,k)=>s+(tot[k]||0),0);
-document.getElementById('figs').innerHTML=[[fmtH(work),'de trabajo real por semana'],[fmtH(tot.build||0),'para construir clientes nuevos',1],[fmtH(tot.sls||0),'Stockin, desde febrero'],[fmtH(tot.sofia||0),'Sofía'],['1','construcción a la vez, nunca dos',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+const sum=bl=>{const o={};bl.forEach(b=>{o[b.k]=(o[b.k]||0)+(b.b-b.a)});return o};
+const sch=sum(st.blocks),tot=sum(W());
+const work=WORK.reduce((s,k)=>s+(tot[k]||0),0),swork=WORK.reduce((s,k)=>s+(sch[k]||0),0);
+document.getElementById('figs').innerHTML=[[fmtH(swork),'de trabajo real por semana, con escuela'],[fmtH(sch.build||0),'para construir clientes nuevos',1],[fmtH(sch.sls||0),'Stockin, desde febrero'],[fmtH(sch.sofia||0),'Sofía'],['1','construcción a la vez, nunca dos',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
 let h='<div></div>'+DAYS.map(d=>`<div class="wh">${d}</div>`).join('');
 let tm='';for(let x=7;x<=20;x++)tm+=`<span style="top:${(x-S)*PX}px">${x}:00</span>`;
 h+=`<div class="times">${tm}</div>`;
-DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+st.blocks.filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${Math.max((b.b-b.a)*PX-2,24)}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
+DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+W().filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${Math.max((b.b-b.a)*PX-2,24)}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
 document.getElementById('week').innerHTML=h;
+document.getElementById('wkT').textContent=st.mode==='verano'?'Tu semana de verano, de enero a principios de marzo':'Tu semana tipo con escuela, de marzo a diciembre';
+document.getElementById('wkTot').textContent=`Esta semana suma ${fmtH(work)} de trabajo, ${fmtH(tot.build||0)} de construcción.`;
+for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===st.mode);
 document.getElementById('key').innerHTML=Object.entries(TYPES).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('');
 document.getElementById('bar').innerHTML=WORK.filter(k=>tot[k]).map(k=>`<div class="k-${k}" style="width:${tot[k]/work*100}%" title="${TYPES[k]} ${fmtH(tot[k])}">${(k==='buf'||tot[k]/work<.12)?'':TYPES[k].split(',')[0]+' '}${fmtH(tot[k])}</div>`).join('');
 document.getElementById('year').innerHTML=st.months.map(([m,k,tag,items],i)=>`<div class="mo" style="--c:${C[k]||C.vida}"><span class="tag" contenteditable data-m="${i}" data-f="2">${esc(tag)}</span><h3 contenteditable data-m="${i}" data-f="0">${esc(m)}</h3><ul contenteditable data-m="${i}" data-f="3">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
@@ -257,13 +280,13 @@ function openEd(b){editing=b;$('dlgT').textContent=b?'Editar bloque':'Nuevo bloq
 $('fN').value=x.n;$('fS').value=x.s||'';$('fD').value=x.d;$('fK').value=x.k;$('fA').value=hm(x.a);$('fB').value=hm(x.b);$('fDel').hidden=!b;dlg.showModal()}
 $('add').onclick=()=>openEd(null);
 $('fCan').onclick=()=>dlg.close();
-$('fDel').onclick=()=>{push();st.blocks=st.blocks.filter(b=>b!==editing);save();render();dlg.close()};
+$('fDel').onclick=()=>{push();setW(W().filter(b=>b!==editing));save();render();dlg.close()};
 $('frm').onsubmit=e=>{e.preventDefault();let a=fromHm($('fA').value),b=fromHm($('fB').value);if(b<=a)b=a+SNAP;a=Math.max(S,a);b=Math.min(E,b);
 push();const v={n:$('fN').value.trim()||'Bloque',s:$('fS').value.trim(),d:+$('fD').value,k:$('fK').value,a,b};
-if(editing)Object.assign(editing,v);else st.blocks.push({id:'b'+Date.now(),...v});save();render();dlg.close()};
+if(editing)Object.assign(editing,v);else W().push({id:'b'+Date.now(),...v});save();render();dlg.close()};
 
 const wk=$('week');let dr=null;
-wk.addEventListener('pointerdown',e=>{const el=e.target.closest('.blk');if(!el)return;const b=st.blocks.find(x=>x.id===el.dataset.id);dr={el,b,x:e.clientX,y:e.clientY,moved:false,a:b.a,d:b.d};el.setPointerCapture(e.pointerId)});
+wk.addEventListener('pointerdown',e=>{const el=e.target.closest('.blk');if(!el)return;const b=W().find(x=>x.id===el.dataset.id);dr={el,b,x:e.clientX,y:e.clientY,moved:false,a:b.a,d:b.d};el.setPointerCapture(e.pointerId)});
 wk.addEventListener('pointermove',e=>{if(!dr)return;const dy=e.clientY-dr.y,dx=e.clientX-dr.x;if(!dr.moved&&Math.hypot(dx,dy)<5)return;
 if(!dr.moved){dr.moved=true;dr.el.classList.add('drag')}
 const len=dr.b.b-dr.b.a;let a=Math.round((dr.a+dy/PX)/SNAP)*SNAP;a=Math.min(Math.max(S,a),E-len);dr.na=a;dr.el.style.top=((a-S)*PX+1)+'px';
@@ -272,18 +295,19 @@ dr.nd=under?+under.dataset.d:dr.d;dr.el.style.transform=`translateX(${dx}px)`});
 wk.addEventListener('pointerup',()=>{if(!dr)return;const d=dr;dr=null;
 if(!d.moved){openEd(d.b);return}
 push();const len=d.b.b-d.b.a;d.b.a=d.na??d.b.a;d.b.b=d.b.a+len;d.b.d=d.nd??d.b.d;save();render()});
-wk.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('blk'))openEd(st.blocks.find(x=>x.id===e.target.dataset.id))});
+wk.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('blk'))openEd(W().find(x=>x.id===e.target.dataset.id))});
 
 function undo(){if(!hist.length)return;st=JSON.parse(hist.pop());save();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=st.texts[el.dataset.t]||el.textContent});render()}
 $('undo').onclick=undo;
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;save();render()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.activeElement.isContentEditable&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
-$('reset').onclick=()=>{push();st=plan();save();location.hash='';render();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=el.defaultText||el.textContent})};
+$('reset').onclick=()=>{push();const m=st.mode;st=plan();st.mode=m;save();location.hash='';render();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=el.defaultText||el.textContent})};
 document.querySelectorAll('[data-t]').forEach(el=>el.defaultText=el.textContent);
 const iod=$('io-d');
 $('exp').onclick=()=>{$('io').value=JSON.stringify(st);iod.showModal()};
 $('ioClose').onclick=()=>iod.close();
 $('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);$('ioCopy').textContent='Copiado'}catch(e){$('io').select()}};
-$('ioLoad').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.blocks)throw 0;push();st=v;st.texts=st.texts||{};save();render();iod.close()}catch(e){$('ioLoad').textContent='Copia no válida'}};
+$('ioLoad').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.blocks)throw 0;push();st=v;st.texts=st.texts||{};if(!st.verano)st.verano=plan().verano;st.mode=st.mode||'escuela';save();render();iod.close()}catch(e){$('ioLoad').textContent='Copia no válida'}};
 }
 </script>
 </body>

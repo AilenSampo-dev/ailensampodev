@@ -9,7 +9,6 @@ import LoginScreen from "./components/LoginScreen.jsx";
 import ConfirmDeleteModal from "./components/ConfirmDeleteModal.jsx";
 import BackupHistoryPanel from "./components/BackupHistoryPanel.jsx";
 import CalendarioAdmin from "./components/CalendarioAdmin.jsx";
-import agendaHtml from "./agenda/agenda-2027.html?raw";
 import { obtenerAddendumElixio, mergeAddendumEnProyecto } from "./lib/addendum-model.js";
 import { asegurarPipeline, mergePipelineEnProyecto, etapaLabel } from "./lib/proyecto-etapas.js";
 import { checkAuthStatus, fetchErpData, saveErpData, seedStockinLavanda, logout as logoutSession, getToken } from "./lib/erp-api.js";
@@ -155,6 +154,25 @@ export default function App() {
   }
 
   return <ErpPanel session={session} onLogout={onLogout} />;
+}
+
+// Agenda 2027: la página la sirve la API (con sesión), así no queda en el bundle público.
+function AgendaView() {
+  const [html, setHtml] = useState("");
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const token = getToken();
+    fetch("/api/agenda/page", { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+      .then(async (r) => {
+        if (!r.ok) throw new Error("No se pudo abrir la agenda. Probá recargar o volver a entrar.");
+        return r.text();
+      })
+      .then(setHtml)
+      .catch((e) => setError(e.message));
+  }, []);
+  if (error) return <div style={{ padding: 24 }}>{error}</div>;
+  if (!html) return <div style={{ padding: 24, opacity: 0.6 }}>Cargando agenda…</div>;
+  return <iframe title="Agenda 2027" srcDoc={html} style={{ width: "100%", height: "calc(100vh - 16px)", border: 0, display: "block" }} />;
 }
 
 function ErpPanel({ session, onLogout }) {
@@ -473,14 +491,14 @@ function ErpPanel({ session, onLogout }) {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: "56px 64px", maxWidth: 1080 }}>
+      <main style={{ flex: 1, padding: view === "agenda" ? "16px 16px 0" : "56px 64px", maxWidth: view === "agenda" ? "none" : 1080 }}>
         {!ready ? (
           <div style={{ color: t.muted, fontFamily: t.fMono, fontSize: 13 }}>Cargando datos…</div>
         ) : (
           <>
         {view === "calendario" && <CalendarioAdmin t={t} />}
         {view === "agenda" && (
-          <iframe title="Agenda 2027" srcDoc={agendaHtml} style={{ width: "100%", height: "calc(100vh - 112px)", border: 0, borderRadius: 12 }} />
+          <AgendaView />
         )}
         {view === "dashboard" && (
           <Dashboard {...{ mrr, activos: activos.length, prospectos, enConstruccion, enProduccion, pendienteCobro, total: clientes.length }} />
