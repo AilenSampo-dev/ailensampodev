@@ -783,29 +783,47 @@ function Proyectos({ proyectos, clientes, onNew, onEdit, onDel, onContrato, onPr
   const renderProyecto = (p, cliente) => {
     const pend = Math.max((Number(p.feeConstruccion) || 0) - (Number(p.cobrado) || 0) - (Number(p.bonificado) || 0), 0);
     return (
-      <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 24, padding: "16px 0", borderTop: `1px solid ${t.line}` }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 16, fontWeight: 700 }}>{p.nombre}</div>
-          <div style={{ fontFamily: t.fMono, fontSize: 12, color: t.faint, marginTop: 4 }}>{p.tipo}</div>
+      <div
+        key={p.id}
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(200px, 1fr) 130px 150px minmax(0, auto)",
+          alignItems: "center",
+          columnGap: 24,
+          padding: "16px 0",
+          borderTop: `1px solid ${t.line}`,
+        }}
+      >
+        {/* 1 · Proyecto */}
+        <div style={{ minWidth: 0 }}>
+          <div title={p.nombre} style={{ fontSize: 16, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{p.nombre}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 4, minWidth: 0 }}>
+            <span style={{ fontFamily: t.fMono, fontSize: 12, color: t.faint }}>{p.tipo}</span>
+            {cliente && (
+              <button
+                onClick={() => onVerCliente(cliente.id)}
+                style={{ background: `${t.plum}0E`, border: `1px solid ${t.plum}22`, borderRadius: 99, color: t.plum, fontFamily: t.fMono, fontSize: 10, padding: "2px 10px", whiteSpace: "nowrap" }}
+              >
+                {cliente.negocio}
+              </button>
+            )}
+          </div>
         </div>
-        {cliente && (
-          <button
-            onClick={() => onVerCliente(cliente.id)}
-            style={{ background: `${t.plum}0E`, border: `1px solid ${t.plum}22`, borderRadius: 99, color: t.plum, fontFamily: t.fMono, fontSize: 11, padding: "4px 12px", whiteSpace: "nowrap" }}
-          >
-            {cliente.negocio}
-          </button>
-        )}
-        <div style={{ width: 180 }}><Status estado={p.estado} /></div>
-        <div style={{ width: 150, textAlign: "right", fontFamily: t.fMono, fontSize: 14 }}>
+        {/* 2 · Estado */}
+        <div><Status estado={p.estado} /></div>
+        {/* 3 · Saldo pendiente / total */}
+        <div style={{ textAlign: "right", fontFamily: t.fMono, fontSize: 14, whiteSpace: "nowrap" }}>
           <span style={{ color: pend > 0 ? t.pink : t.mint }}>{fmt(pend)}</span>
           <span style={{ color: t.faint }}> / {fmt(p.feeConstruccion)}</span>
         </div>
-        <EtapasBtn onClick={() => onEtapas(p.id)} pipeline={p.pipeline} etapaActualId={p.pipeline?.etapaActualId} />
-        <PropuestaBtn onClick={() => onPropuesta(p.id)} propuesta={p.propuesta} />
-        <ContratoBtn onClick={() => onContrato(p.id)} aceptado={p.contratoEstado === "aceptado"} enviado={p.contratoEstado === "enviado"} />
-        <AddendumBtn onClick={() => onAddendum(p.id)} addendum={(p.addendums || []).find((a) => a.slug === "elixio-coins")} />
-        <RowActions onEdit={() => onEdit(p)} onDel={() => onDel(p)} />
+        {/* 4 · Documentos y acciones */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, flexWrap: "wrap" }}>
+          <EtapasBtn onClick={() => onEtapas(p.id)} pipeline={p.pipeline} etapaActualId={p.pipeline?.etapaActualId} />
+          <PropuestaBtn onClick={() => onPropuesta(p.id)} propuesta={p.propuesta} />
+          <ContratoBtn onClick={() => onContrato(p.id)} aceptado={p.contratoEstado === "aceptado"} enviado={p.contratoEstado === "enviado"} />
+          <AddendumBtn onClick={() => onAddendum(p.id)} addendum={(p.addendums || []).find((a) => a.slug === "elixio-coins")} />
+          <RowActions onEdit={() => onEdit(p)} onDel={() => onDel(p)} />
+        </div>
       </div>
     );
   };

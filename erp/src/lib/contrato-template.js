@@ -13,6 +13,7 @@ const fmtUsd = (n) =>
  * Ailén Sampó · Sistemas a medida
  */
 export function generarContratoHtml({ cliente, proyecto }) {
+  if (String(proyecto?.tipo || "").trim().toLowerCase() === "web") return generarContratoWebHtml({ cliente, proyecto });
   const licencia = Number(cliente.feeMensual) || Number(proyecto.feeMensual) || 1500;
   const licenciaErp = licencia >= 250 ? licencia - 250 : Math.round(licencia * 0.833);
   const licenciaPortal = licencia - licenciaErp;
@@ -201,6 +202,115 @@ ${bloqueInversion}
 s(a) · Ailén Sampó · Sistemas a medida · ${esc(fecha)}
 </p>`;
 }
+
+/**
+ * Contrato para sitios web / portfolios bajo suscripción mensual (sin anexos de ERP).
+ * Se usa automáticamente cuando el proyecto es de tipo "Web".
+ * Valores por defecto: plan Portfolio USD 35/mes, construcción USD 400 bonificada, permanencia 24 meses.
+ */
+export function generarContratoWebHtml({ cliente, proyecto }) {
+  const cuota = Number(proyecto.feeMensual) || Number(cliente.feeMensual) || 35;
+  const construccion = Number(proyecto.valorConstruccion) || 400;
+  const permanencia = 24;
+  const plan = proyecto.plan?.trim() || "Plan 1 · Portfolio";
+  const contacto = cliente.contacto || "—";
+  const firmante = cliente.representante?.trim() || cliente.negocio;
+  const usd = (n) => `USD ${new Intl.NumberFormat("es-AR").format(Number(n) || 0)}`;
+  const fecha = new Date().toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" });
+
+  return `<h1>Contrato de servicio</h1>
+<p><strong>Sitio web por suscripción mensual</strong></p>
+
+<p><strong>Fecha:</strong> ${fecha}</p>
+<p><strong>Prestador:</strong> Ailén Sampó — s(a) Sistemas a medida · <a href="https://www.ailensampo.com">www.ailensampo.com</a></p>
+<p><strong>Cliente:</strong> ${esc(firmante)}</p>
+<p><strong>Contacto:</strong> ${esc(contacto)}</p>
+<p><strong>Proyecto:</strong> ${esc(proyecto.nombre)} · ${esc(proyecto.tipo)}</p>
+<p><strong>Plan contratado:</strong> ${esc(plan)} — ${esc(usd(cuota))} por mes</p>
+
+<div style="background:#faf7fe;border-left:4px solid #F656BF;padding:16px 20px;margin:20px 0;border-radius:0 8px 8px 0">
+<p style="margin:0">Este contrato formaliza la propuesta comercial &ldquo;${esc(proyecto.nombre)}&rdquo; aprobada por el cliente. Ante cualquier diferencia entre ambos documentos, prevalece este contrato.</p>
+</div>
+
+<h2>1. Objeto</h2>
+<p>El prestador diseña, desarrolla, publica y mantiene en línea un sitio web para el cliente, bajo la modalidad de suscripción mensual descripta en este contrato.</p>
+
+<h2>2. Qué incluye el sitio</h2>
+<ul>
+<li><p>Sitio web de una página, con el diseño y las secciones presentados en la demo de la propuesta.</p></li>
+<li><p>Funcionamiento correcto en celular y computadora.</p></li>
+<li><p>Publicación en el dominio del cliente, con conexión segura (https).</p></li>
+<li><p>Una ronda de ajustes antes de la publicación.</p></li>
+</ul>
+
+<h2>3. Qué incluye la cuota mensual</h2>
+<ul>
+<li><p>Hosting y configuración del dominio.</p></li>
+<li><p>Copias de seguridad y monitoreo del sitio.</p></li>
+<li><p>Ajustes menores de textos o enlaces, hasta 1 hora por mes. Las horas no usadas no se acumulan.</p></li>
+<li><p>Actualizaciones técnicas para que el sitio siga funcionando ante cambios de navegadores o plataformas.</p></li>
+</ul>
+
+<h2>4. Precio y forma de pago</h2>
+<p><strong>Construcción:</strong> valor de ${esc(usd(construccion))}, <strong>bonificado al 100%</strong> por la modalidad de suscripción. El cliente no abona pago inicial.</p>
+<p><strong>Cuota mensual:</strong> ${esc(usd(cuota))}, en dólares estadounidenses o su equivalente en pesos al tipo de cambio vendedor del Banco Nación del día de pago.</p>
+<p>La cuota se abona por adelantado, del 1 al 10 de cada mes, por transferencia. La primera cuota se abona al publicarse el sitio.</p>
+
+<h2>5. Trabajos adicionales</h2>
+<ul>
+<li><p><strong>Proyecto nuevo en el portfolio</strong> (carga de textos e imágenes provistos por el cliente): USD 60 por proyecto.</p></li>
+<li><p><strong>Cambio al Plan 2 · Portfolio + panel de edición:</strong> USD 50 por mes desde el mes siguiente al pedido. El panel queda disponible dentro de los 15 días.</p></li>
+<li><p>Cualquier otro cambio de diseño o de funcionalidad se presupuesta por escrito antes de hacerse.</p></li>
+</ul>
+
+<h2>6. Permanencia y baja</h2>
+<ul>
+<li><p><strong>Permanencia mínima:</strong> ${permanencia} meses desde la publicación del sitio.</p></li>
+<li><p><strong>Baja anticipada:</strong> si el cliente da de baja el servicio antes de cumplir la permanencia, abona la parte proporcional de la construcción bonificada a los meses que faltan (${esc(usd(construccion))} × meses restantes ÷ ${permanencia}). Saldado ese importe, recibe el código del sitio.</p></li>
+<li><p><strong>Después de la permanencia:</strong> el servicio continúa mes a mes. Cualquiera de las partes puede darlo de baja con 30 días de aviso por escrito, sin cargo. En ese caso el cliente recibe el código del sitio.</p></li>
+</ul>
+
+<h2>7. Falta de pago</h2>
+<p>La cuota es la que mantiene el sitio en línea. Si una cuota no se abona dentro de los 15 días posteriores a su vencimiento, el prestador puede suspender el sitio hasta que se regularice el pago. Una suspensión no interrumpe la permanencia.</p>
+
+<h2>8. Propiedad y contenido</h2>
+<ul>
+<li><p><strong>El contenido es del cliente:</strong> textos, imágenes, piezas, marca y datos de contacto.</p></li>
+<li><p><strong>El dominio queda a nombre del cliente</strong>, que abona su registro y renovación anual.</p></li>
+<li><p>El código del sitio se licencia al cliente mientras la suscripción esté activa y se le entrega en los casos de la cláusula 6.</p></li>
+<li><p>El cliente declara contar con autorización para publicar los trabajos, marcas e imágenes de terceros que muestra en su portfolio. El prestador no es responsable por ese contenido.</p></li>
+</ul>
+
+<h2>9. Fuera de alcance</h2>
+<ul>
+<li><p>Redacción de textos y producción de piezas, imágenes o métricas: los provee el cliente.</p></li>
+<li><p>Identidad de marca del cliente (logo, paleta). El diseño del sitio sí está incluido.</p></li>
+<li><p>Costo de registro y renovación del dominio.</p></li>
+<li><p>Cualquier trabajo no detallado en este contrato.</p></li>
+</ul>
+
+<h2>10. Obligaciones del cliente</h2>
+<ul>
+<li><p>Entregar el material pendiente (textos, imágenes, enlaces) para la publicación.</p></li>
+<li><p>Dar acceso al dominio para su configuración.</p></li>
+<li><p>Abonar la cuota en término.</p></li>
+</ul>
+
+<h2>11. Comunicación</h2>
+<p>Los pedidos de ajuste y consultas se hacen por mail o WhatsApp al prestador. Los pedidos quedan confirmados cuando el prestador responde por escrito con el plazo estimado.</p>
+
+<h2>12. Confidencialidad y responsabilidad</h2>
+<p>Ambas partes mantienen confidencial la información que intercambien. El prestador no es responsable por daños indirectos ni por interrupciones causadas por proveedores externos (hosting, dominio, redes), y hará lo razonable para restablecer el servicio a la brevedad.</p>
+
+<h2>13. Aceptación electrónica</h2>
+<p>Al aceptar este contrato mediante el enlace enviado al contacto registrado, marcando la casilla de consentimiento e indicando su <strong>nombre completo</strong>, el firmante confirma haber leído la propuesta comercial y este contrato, y estar de acuerdo con todos sus términos.</p>
+<p>Esa aceptación electrónica constituye manifestación válida de consentimiento entre las partes. Se registrará la fecha, hora, dirección IP, agente de navegador y una <strong>huella digital SHA-256</strong> del texto exacto aceptado, con fines probatorios de qué versión del documento fue consentida.</p>
+
+<p style="margin-top:32px;font-size:13px;color:#4D4F54;border-top:1px solid #eee;padding-top:16px">
+s(a) · Ailén Sampó · Sistemas a medida · ${esc(fecha)}
+</p>`;
+}
+
 
 /**
  * Addendum — Programa Elixio Coins (evolución de alcance, cláusula 6).
