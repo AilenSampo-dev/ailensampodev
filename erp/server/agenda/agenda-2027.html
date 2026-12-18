@@ -113,6 +113,9 @@ dialog h3{margin:0 0 12px;font-size:20px}
 .links div:last-child{display:flex;gap:6px;flex-wrap:wrap}
 .links button{min-height:36px;font-size:13px;padding:0 10px}
 [hidden]{display:none!important}
+.bdg{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:999px;background:#0d0d0d;color:#fff;font-size:12px;font-weight:800;text-align:center;line-height:18px}
+.mo .mc{margin-top:10px;min-height:36px;font-size:13px;padding:0 12px}
+.ro .blk{cursor:pointer}
 textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 @media(max-width:600px){table{font-size:13px}.row{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -122,42 +125,30 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 <body>
 
 <div class="tools">
-<span id="toolsMsg">Todo es editable: arrastrá bloques, tocá uno para cambiarlo, o escribí sobre cualquier texto. Se guarda solo en este navegador.</span>
+<span id="toolsMsg"></span>
 <button class="pri" id="add">+ Bloque</button>
 <button id="undo">Deshacer</button>
 <button id="exp">Copia de seguridad</button>
 <button id="reset">Volver al plan</button>
 </div>
 
-<header class="band top">
+<header class="band top" id="top">
 <div class="in">
-<h1 data-t="h1" contenteditable>Tu 2027 tiene 16 horas por semana para crecer</h1>
-<p class="lead" data-t="lead" contenteditable>Contando chicos, escuela, recarga, gimnasia, Stockin y Sofía, te quedan 16 h semanales de construcción profunda. Sumando enero y febrero a pleno, alcanzan para 5 ERPs nuevos y un proyecto chico, de a uno por vez, si en esos dos meses convertís el núcleo de Stockin en producto base.</p>
+<h1>Agenda 2027</h1>
 <div class="figs" id="figs"></div>
-<nav class="scroll"><a href="#semana">Semana tipo</a><a href="#anio">El año</a><a href="#plata">Plata</a><a href="#reglas">Reglas</a></nav>
+<nav class="scroll"><a href="#semana">Semana tipo</a><a href="#anio">Mes a mes</a><a href="#plata">Proyección</a><a href="#reglas">Reglas</a><a href="#compartir">Compartir</a></nav>
 </div>
 </header>
 
 <section class="band" id="semana">
 <div class="in">
-<h2 id="wkT">Tu semana tipo con escuela</h2>
+<h2 id="wkT">Semana tipo</h2>
 <div id="modes" class="modes"><button data-m="escuela">Con escuela (mar a dic)</button><button data-m="verano">Verano (ene a mar)</button></div>
-<p data-t="wk" contenteditable>La construcción va siempre a la mañana, que es tu mejor cabeza. Stockin, Sofía y lo administrativo van a la tarde, desde las 16. El viernes queda de colchón para lo que se atrasó. En verano, sin escuela ni traslados, la tarde se estira hasta las 18:30 y las mañanas van al ERP base.</p>
 <div class="scroll"><div class="weekwrap"><div class="week" id="week"></div></div></div>
+<p class="note" id="roHint" hidden>Tocá un bloque o un mes para comentarlo.</p>
 <p class="note" id="wkTot"></p>
 <div class="key" id="key"></div>
 <div class="bar" id="bar" aria-label="Reparto de horas de trabajo"></div>
-<p class="note" data-t="wknote" contenteditable>El retiro de Augusto a las 18:30 todavía no está definido. Si lo hace siempre Santi, no ganás horas de trabajo pero sí la tarde sin cortes, que es lo que cuida tu energía.</p>
-</div>
-</section>
-
-<section class="band" id="coment" hidden>
-<div class="in">
-<h2>Comentarios por semana</h2>
-<p id="cmIntro">Elegí la semana y dejá tu comentario. Ailén lo ve en su agenda.</p>
-<div class="wsel"><label for="wk">Semana</label><select id="wk"></select></div>
-<div class="cm" id="cmList"></div>
-<form class="cform" id="cmForm"><label for="cmTxt" class="msg" id="cmAs"></label><textarea id="cmTxt" maxlength="1000" placeholder="Tu comentario sobre esta semana"></textarea><div><button class="pri" id="cmSend">Enviar comentario</button><span class="msg" id="cmMsg"></span></div></form>
 </div>
 </section>
 
@@ -167,22 +158,21 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 <p>Cada persona tiene su propio link: ve tu agenda sin poder cambiarla y comenta por semana. Si desactivás un link, deja de funcionar al instante.</p>
 <form class="share" id="shForm"><input id="shName" maxlength="80" placeholder="Nombre de la persona" aria-label="Nombre de la persona"><button class="pri">Crear link</button><span class="msg" id="shMsg"></span></form>
 <div class="links" id="shList"></div>
+<h3 style="margin:28px 0 0;font-size:20px">Comentarios sin resolver</h3>
+<div class="cm" id="pendList"></div>
 </div>
 </section>
 
 <section class="band top" id="anio">
 <div class="in">
-<h2>El año, mes a mes</h2>
-<p data-t="yr" contenteditable>Enero y febrero estás a pleno, sin escuela ni traslados. Ese tiempo va a armar la base que hace que el resto del año rinda el doble, y a vender el primer cliente para que arranque en marzo.</p>
+<h2>Mes a mes</h2>
 <div class="year" id="year"></div>
-<p class="note">Las fechas de receso escolar son aproximadas. Ajustalas cuando salga el calendario escolar de Córdoba 2027.</p>
 </div>
 </section>
 
 <section class="band" id="plata">
 <div class="in">
-<h2>Con precio alto, 10.000 de promedio entra en 2027</h2>
-<p data-t="mn" contenteditable>Con enero y febrero a pleno, las horas ya no son el techo: el techo pasa a ser vender 5 ERPs en el año. Promediás entre 8.100 y 10.400 por mes según el precio. Los 10.000 recurrentes, sin contar implementaciones, llegan en 2028.</p>
+<h2>Proyección de ingresos 2027</h2>
 <div class="money" id="money"></div>
 <table>
 <thead><tr><th>Supuesto por ERP nuevo</th><th class="n">Medio</th><th class="n">Alto</th></tr></thead>
@@ -192,13 +182,13 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 <tr><td>Ingreso total 2027</td><td class="n">~USD 97.000</td><td class="n">~USD 125.000</td></tr>
 <tr><td>Recurrente en diciembre</td><td class="n">USD 6.500</td><td class="n">USD 8.000</td></tr>
 </tbody></table>
-<p class="note">Estos precios son supuestos para calibrar, no cotizaciones: cada precio sale del alcance de cada proyecto. Base: USD 3.000 fijos actuales, 5 ERPs entregados en abril, mayo, junio, septiembre y octubre, y un proyecto chico de unos USD 2.500 en noviembre. Supone que cobrás licencia desde la entrega. Si vendés en modalidad Compra, con 6 meses de licencia bonificados, el ingreso 2027 baja entre USD 18.000 y 26.000.</p>
+<p class="note">Supuestos: USD 3.000 fijos, 5 ERPs entregados en abril, mayo, junio, septiembre y octubre, un proyecto chico de USD 2.500 en noviembre y licencia desde la entrega. Con modalidad Compra (6 meses bonificados): entre USD 18.000 y 26.000 menos.</p>
 </div>
 </section>
 
 <section class="band dark" id="reglas">
 <div class="in">
-<h2>Las reglas que sostienen el plan</h2>
+<h2>Reglas</h2>
 <div class="rules" id="rules"></div>
 </div>
 </section>
@@ -215,7 +205,16 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 <label class="f">Empieza<input id="fA" type="time" step="900" required></label>
 <label class="f">Termina<input id="fB" type="time" step="900" required></label>
 </div>
-<div class="acts"><button type="button" class="del" id="fDel">Eliminar</button><button type="button" id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
+<div class="acts"><button type="button" class="del" id="fDel">Eliminar</button><button type="button" id="fCm" hidden>Comentarios</button><button type="button" id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
+</form></dialog>
+
+<dialog id="cdlg"><form method="dialog" id="cForm">
+<h3 id="cT">Comentarios</h3>
+<p class="msg" id="cSub"></p>
+<div class="cm" id="cList"></div>
+<label class="f" for="cTxt" id="cAs"></label>
+<textarea id="cTxt" maxlength="1000" placeholder="Escribí tu comentario" style="width:100%;min-height:84px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
+<div class="acts"><span class="msg" id="cMsg" style="margin-right:auto"></span><button type="button" id="cClose">Cerrar</button><button class="pri" id="cSend">Enviar</button></div>
 </form></dialog>
 
 <dialog id="io-d">
@@ -295,24 +294,25 @@ function render(){
 const sum=bl=>{const o={};bl.forEach(b=>{o[b.k]=(o[b.k]||0)+(b.b-b.a)});return o};
 const sch=sum(st.blocks),tot=sum(W());
 const work=WORK.reduce((s,k)=>s+(tot[k]||0),0),swork=WORK.reduce((s,k)=>s+(sch[k]||0),0);
-document.getElementById('figs').innerHTML=[[fmtH(swork),'de trabajo real por semana, con escuela'],[fmtH(sch.build||0),'para construir clientes nuevos',1],[fmtH(sch.sls||0),'Stockin, desde febrero'],[fmtH(sch.sofia||0),'Sofía'],['1','construcción a la vez, nunca dos',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+document.getElementById('figs').innerHTML=[[fmtH(swork),'de trabajo por semana'],[fmtH(sch.build||0),'de construcción',1],[fmtH(sch.sls||0),'Stockin'],[fmtH(sch.sofia||0),'Sofía'],['1','construcción a la vez',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
 let h='<div></div>'+DAYS.map(d=>`<div class="wh">${d}</div>`).join('');
 let tm='';for(let x=7;x<=20;x++)tm+=`<span style="top:${(x-S)*PX}px">${x}:00</span>`;
 h+=`<div class="times">${tm}</div>`;
-DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+W().filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${Math.max((b.b-b.a)*PX-2,24)}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
+DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+W().filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${Math.max((b.b-b.a)*PX-2,24)}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${cBadge('b:'+st.mode+':'+b.id)}${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
 document.getElementById('week').innerHTML=h;
-document.getElementById('wkT').textContent=st.mode==='verano'?'Tu semana de verano, de enero a principios de marzo':'Tu semana tipo con escuela, de marzo a diciembre';
-document.getElementById('wkTot').textContent=`Esta semana suma ${fmtH(work)} de trabajo, ${fmtH(tot.build||0)} de construcción.`;
+document.getElementById('wkT').textContent=st.mode==='verano'?'Semana tipo · verano (enero a marzo)':'Semana tipo · con escuela (marzo a diciembre)';
+document.getElementById('wkTot').textContent=`${fmtH(work)} de trabajo · ${fmtH(tot.build||0)} de construcción`;
 for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',b.dataset.m===st.mode);
 document.getElementById('key').innerHTML=Object.entries(TYPES).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('');
 document.getElementById('bar').innerHTML=WORK.filter(k=>tot[k]).map(k=>`<div class="k-${k}" style="width:${tot[k]/work*100}%" title="${TYPES[k]} ${fmtH(tot[k])}">${(k==='buf'||tot[k]/work<.12)?'':TYPES[k].split(',')[0]+' '}${fmtH(tot[k])}</div>`).join('');
-document.getElementById('year').innerHTML=st.months.map(([m,k,tag,items],i)=>`<div class="mo" style="--c:${C[k]||C.vida}"><span class="tag" contenteditable data-m="${i}" data-f="2">${esc(tag)}</span><h3 contenteditable data-m="${i}" data-f="0">${esc(m)}</h3><ul contenteditable data-m="${i}" data-f="3">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+document.getElementById('year').innerHTML=st.months.map(([m,k,tag,items],i)=>`<div class="mo" style="--c:${C[k]||C.vida}"><span class="tag" contenteditable data-m="${i}" data-f="2">${esc(tag)}</span><h3 contenteditable data-m="${i}" data-f="0">${esc(m)}</h3><ul contenteditable data-m="${i}" data-f="3">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${CLOUD?`<button type="button" class="mc" data-mc="${i}">Comentarios${cCount('m:'+i)}</button>`:''}</div>`).join('');
 document.getElementById('rules').innerHTML=st.rules.map(([a,b],i)=>`<div class="rule"><b contenteditable data-r="${i}" data-f="0">${esc(a)}</b><span class="soft" contenteditable data-r="${i}" data-f="1">${esc(b)}</span></div>`).join('');
 const max=12000,goal=10000;
 if(RO)document.querySelectorAll('[contenteditable]').forEach(e=>e.removeAttribute('contenteditable'));
-document.getElementById('money').innerHTML=[['Hoy, por mes',3000,'var(--line)'],['Promedio 2027, precio medio',8100,'var(--mint)'],['Promedio 2027, precio alto',10400,'var(--pink)'],['Recurrente dic., medio',6500,'var(--lilacS)'],['Recurrente dic., alto',8000,'var(--lilacS)']].map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="track"><div class="fill" style="width:${v/max*100}%;background:${c}">USD ${v.toLocaleString('es-AR')}</div><div class="goal" style="left:${goal/max*100}%"></div></div></div>`).join('')+'<p class="note">La línea punteada naranja marca la meta de USD 10.000.</p>';
+document.getElementById('money').innerHTML=[['Hoy, por mes',3000,'var(--line)'],['Promedio 2027, precio medio',8100,'var(--mint)'],['Promedio 2027, precio alto',10400,'var(--pink)'],['Recurrente dic., medio',6500,'var(--lilacS)'],['Recurrente dic., alto',8000,'var(--lilacS)']].map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="track"><div class="fill" style="width:${v/max*100}%;background:${c}">USD ${v.toLocaleString('es-AR')}</div><div class="goal" style="left:${goal/max*100}%"></div></div></div>`).join('')+'<p class="note">Línea punteada: meta USD 10.000.</p>';
 }
-document.querySelectorAll('[data-t]').forEach(el=>{if(st.texts[el.dataset.t])el.textContent=st.texts[el.dataset.t]});
+const hasT=k=>Object.prototype.hasOwnProperty.call(st.texts,k);
+document.querySelectorAll('[data-t]').forEach(el=>{if(hasT(el.dataset.t))el.textContent=st.texts[el.dataset.t]});
 render();
 
 document.addEventListener('focusout',e=>{const el=e.target;if(!el.isContentEditable||!el.hasAttribute('contenteditable'))return;
@@ -326,7 +326,7 @@ $('fD').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')
 $('fK').innerHTML=Object.entries(TYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
 let editing=null;
 function openEd(b){editing=b;$('dlgT').textContent=b?'Editar bloque':'Nuevo bloque';const x=b||{n:'',s:'',d:0,k:'build',a:16,b:17};
-$('fN').value=x.n;$('fS').value=x.s||'';$('fD').value=x.d;$('fK').value=x.k;$('fA').value=hm(x.a);$('fB').value=hm(x.b);$('fDel').hidden=!b;dlg.showModal()}
+$('fN').value=x.n;$('fS').value=x.s||'';$('fD').value=x.d;$('fK').value=x.k;$('fA').value=hm(x.a);$('fB').value=hm(x.b);$('fDel').hidden=!b;$('fCm').hidden=!(b&&CLOUD);if(b&&CLOUD)$('fCm').textContent='Comentarios'+cCount('b:'+st.mode+':'+b.id);dlg.showModal()}
 $('add').onclick=()=>openEd(null);
 $('fCan').onclick=()=>dlg.close();
 $('fDel').onclick=()=>{push();setW(W().filter(b=>b!==editing));save();render();dlg.close()};
@@ -346,7 +346,7 @@ if(!d.moved){openEd(d.b);return}
 push();const len=d.b.b-d.b.a;d.b.a=d.na??d.b.a;d.b.b=d.b.a+len;d.b.d=d.nd??d.b.d;save();render()});
 wk.addEventListener('keydown',e=>{if(!RO&&e.key==='Enter'&&e.target.classList.contains('blk'))openEd(W().find(x=>x.id===e.target.dataset.id))});
 
-function undo(){if(!hist.length)return;st=JSON.parse(hist.pop());save();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=st.texts[el.dataset.t]||el.textContent});render()}
+function undo(){if(!hist.length)return;st=JSON.parse(hist.pop());save();document.querySelectorAll('[data-t]').forEach(el=>{if(hasT(el.dataset.t))el.textContent=st.texts[el.dataset.t]});render()}
 $('undo').onclick=undo;
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;save();render()};
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.activeElement.isContentEditable&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
@@ -357,39 +357,46 @@ $('exp').onclick=()=>{$('io').value=JSON.stringify(st);iod.showModal()};
 $('ioClose').onclick=()=>iod.close();
 $('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);$('ioCopy').textContent='Copiado'}catch(e){$('io').select()}};
 $('ioLoad').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.blocks)throw 0;push();st=v;st.texts=st.texts||{};if(!st.verano)st.verano=plan().verano;st.mode=st.mode||'escuela';save();render();iod.close()}catch(e){$('ioLoad').textContent='Copia no válida'}};
-const applyTexts=()=>document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=st.texts[el.dataset.t]||el.defaultText||el.textContent});
-const MESES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const WEEKS=[];for(let d=new Date(2026,11,28);d<=new Date(2027,11,27);d.setDate(d.getDate()+7))WEEKS.push({k:iso(d),l:'Semana del '+d.getDate()+' de '+MESES[d.getMonth()]+(d.getFullYear()===2026?' de 2026':'')});
-const now=new Date();const mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
-let semana=(WEEKS.find(w=>w.k===iso(mon))||WEEKS[1]).k;
-const modeFor=k=>k<'2027-03-01'?'verano':'escuela';
+const applyTexts=()=>document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=hasT(el.dataset.t)?st.texts[el.dataset.t]:(el.defaultText||el.textContent)});
 const fdt=s=>new Date(s).toLocaleString('es-AR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-function renderComments(){
-const pend={};comentarios.forEach(c=>{if(!c.resuelto)pend[c.semana]=(pend[c.semana]||0)+1});
-$('wk').innerHTML=WEEKS.map(w=>`<option value="${w.k}"${w.k===semana?' selected':''}>${esc(w.l)}${pend[w.k]?` (${pend[w.k]})`:''}</option>`).join('');
-const list=comentarios.filter(c=>c.semana===semana);
-$('cmList').innerHTML=list.length?list.map(c=>`<article class="${c.resuelto?'ok':''}"><header><b>${esc(c.autor)}</b><span>${esc(fdt(c.created_at))}</span>${c.resuelto?'<span>Resuelto</span>':''}${ADMIN?`<button type="button" data-res="${esc(c.id)}" data-v="${c.resuelto?0:1}">${c.resuelto?'Reabrir':'Resolver'}</button>`:''}</header><p>${esc(c.texto)}</p></article>`).join(''):'<p class="msg">Todavía no hay comentarios para esta semana.</p>';
-}
+function tgtLabel(t){if(t.startsWith('m:')){const m=st.months[+t.slice(2)];return m?m[0]+' · '+m[2]:'Mes'}
+const[,mode,id]=t.split(':');const bl=(mode==='verano'?st.verano:st.blocks).find(x=>x.id===id);
+return bl?`${bl.n} · ${DAYS[bl.d]} de ${hm(bl.a)} a ${hm(bl.b)} · ${mode==='verano'?'verano':'con escuela'}`:'Bloque que ya no está'}
+function nC(t){return comentarios.filter(c=>c.semana===t&&(RO||!c.resuelto)).length}
+function cBadge(t){if(!CLOUD)return '';const n=nC(t);return n?`<span class="bdg" title="${n} comentarios">${n}</span>`:''}
+function cCount(t){const n=nC(t);return n?` (${n})`:''}
+let cTarget=null;
+function openC(t){cTarget=t;$('cT').textContent=t.startsWith('m:')?'Comentarios del mes':'Comentarios del bloque';$('cSub').textContent=tgtLabel(t);$('cMsg').textContent='';$('cTxt').value='';drawC();if(!$('cdlg').open)$('cdlg').showModal()}
+function drawC(){const list=comentarios.filter(c=>c.semana===cTarget);
+$('cList').innerHTML=list.length?list.map(c=>`<article class="${c.resuelto?'ok':''}"><header><b>${esc(c.autor)}</b><span>${esc(fdt(c.created_at))}</span>${c.resuelto?'<span>Resuelto</span>':''}${ADMIN?`<button type="button" data-res="${esc(c.id)}" data-v="${c.resuelto?0:1}">${c.resuelto?'Reabrir':'Resolver'}</button>`:''}</header><p>${esc(c.texto)}</p></article>`).join(''):'<p class="msg">Todavía no hay comentarios.</p>'}
+function renderPending(){if(!ADMIN)return;const p=comentarios.filter(c=>!c.resuelto&&c.token);
+$('pendList').innerHTML=p.length?p.map(c=>`<article><header><b>${esc(c.autor)}</b><span>${esc(tgtLabel(c.semana))}</span><button type="button" data-open="${esc(c.semana)}">Ver</button></header><p>${esc(c.texto)}</p></article>`).join(''):'<p class="msg">No hay comentarios sin resolver.</p>'}
+function refreshAll(){render();renderPending();if($('cdlg').open)drawC()}
+$('cClose').onclick=()=>$('cdlg').close();
+$('cList').onclick=async e=>{const b=e.target.closest('[data-res]');if(!b)return;b.disabled=true;try{await api('/api/agenda/comentarios',{method:'PATCH',body:JSON.stringify({id:+b.dataset.res,resuelto:b.dataset.v==='1'})});const c=comentarios.find(x=>String(x.id)===b.dataset.res);if(c)c.resuelto=b.dataset.v==='1';refreshAll()}catch(err){b.disabled=false;$('cMsg').textContent=err.message}};
+$('cForm').onsubmit=async e=>{e.preventDefault();const texto=$('cTxt').value.trim();if(!texto){$('cMsg').textContent='Escribí un comentario.';return}
+$('cSend').disabled=true;$('cMsg').textContent='Enviando…';
+try{const d=await api('/api/agenda/comentarios',{method:'POST',body:JSON.stringify({semana:cTarget,texto})});comentarios.push(d.comentario);$('cTxt').value='';$('cMsg').textContent='Enviado.';refreshAll()}catch(err){$('cMsg').textContent=err.message}finally{$('cSend').disabled=false}};
 async function loadCloud(){
 try{const d=await api('/api/agenda/data');comentarios=d.comentarios||[];
 if(d.data){st=norm(d.data);hist=[];if(ADMIN)try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 cloudReady=true;
 if(ADMIN&&!d.data)save();
-if(ADMIN)status('Guardado en la nube. Todo es editable: arrastrá bloques, tocá uno para cambiarlo, o escribí sobre cualquier texto.');
-st.mode=modeFor(semana);applyTexts();render();renderComments();
-}catch(e){status(ADMIN?'Sin conexión con la nube ('+e.message+'). Los cambios se guardan solo en este navegador.':e.message);if(RO){$('cmForm').hidden=true}}
+if(ADMIN)status('Guardado en la nube');
+if(RO)st.mode=iso(new Date())<'2027-03-01'?'verano':'escuela';
+applyTexts();refreshAll();
+}catch(e){status(ADMIN?'Sin conexión con la nube: '+e.message:e.message)}
 }
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 if(CLOUD){
-$('coment').hidden=false;
-if(RO){for(const id of['add','undo','exp','reset'])$(id).hidden=true;status('Estás viendo la agenda de Ailén. Podés comentar cada semana más abajo.');$('cmAs').textContent='Comentás como '+(CTX.nombre||'');$('cmIntro').textContent='Elegí la semana y dejá tu comentario. Ailén lo ve en su agenda.'}
-else{$('cmAs').textContent='Comentás como Ailén';$('cmIntro').textContent='Lo que te comentan sobre cada semana. Elegí una semana para verla en la grilla de arriba.';$('compartir').hidden=false;loadLinks()}
-renderComments();loadCloud();
-$('wk').onchange=()=>{semana=$('wk').value;st.mode=modeFor(semana);render();renderComments()};
-$('cmList').onclick=async e=>{const b=e.target.closest('[data-res]');if(!b)return;b.disabled=true;try{await api('/api/agenda/comentarios',{method:'PATCH',body:JSON.stringify({id:+b.dataset.res,resuelto:b.dataset.v==='1'})});const c=comentarios.find(x=>String(x.id)===b.dataset.res);if(c)c.resuelto=b.dataset.v==='1';renderComments()}catch(err){b.disabled=false;b.textContent=err.message}};
-$('cmForm').onsubmit=async e=>{e.preventDefault();const texto=$('cmTxt').value.trim();if(!texto){$('cmMsg').textContent='Escribí un comentario.';return}
-$('cmSend').disabled=true;$('cmMsg').textContent='Enviando…';
-try{const d=await api('/api/agenda/comentarios',{method:'POST',body:JSON.stringify({semana,texto})});comentarios.push(d.comentario);$('cmTxt').value='';$('cmMsg').textContent='Listo, comentario enviado.';renderComments()}catch(err){$('cmMsg').textContent=err.message}finally{$('cmSend').disabled=false}};
+if(RO){document.body.classList.add('ro');for(const id of['top','plata','reglas','compartir'])$(id).hidden=true;document.querySelector('.tools').hidden=true;$('roHint').hidden=false;$('cAs').textContent='Comentás como '+(CTX.nombre||'')}
+else{$('cAs').textContent='Comentás como Ailén';$('compartir').hidden=false;loadLinks()}
+loadCloud();
+$('year').addEventListener('click',e=>{const b=e.target.closest('[data-mc]');if(b)openC('m:'+b.dataset.mc)});
+$('week').addEventListener('click',e=>{if(!RO)return;const el=e.target.closest('.blk');if(el)openC('b:'+st.mode+':'+el.dataset.id)});
+$('week').addEventListener('keydown',e=>{if(RO&&e.key==='Enter'&&e.target.classList.contains('blk'))openC('b:'+st.mode+':'+e.target.dataset.id)});
+$('pendList').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openC(b.dataset.open)};
+$('fCm').onclick=()=>{const b=editing;dlg.close();if(b)openC('b:'+st.mode+':'+b.id)};
 }
 let links=[];
 const linkUrl=t=>{try{return new URL('/agenda/'+t,document.baseURI).href}catch(e){return '/agenda/'+t}};

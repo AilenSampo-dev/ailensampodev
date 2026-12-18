@@ -17,7 +17,8 @@ const MAX_COMENTARIO = 1000;
 const MAX_ESTADO = 400_000;
 const ADMIN_AUTOR = "Ailén";
 const TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
-const SEMANA_RE = /^\d{4}-\d{2}-\d{2}$/;
+// Qué se comenta: un bloque de la semana tipo (b:<escuela|verano>:<id>) o un mes (m:<0-11>). Se guarda en la columna "semana".
+const SEMANA_RE = /^(b:(escuela|verano):[A-Za-z0-9_-]{1,40}|m:\d{1,2})$/;
 
 function send(res, status, body, headers = {}) {
   res.statusCode = status;
@@ -198,7 +199,7 @@ export async function handleAgendaComentarios(req, res, env = process.env) {
       const body = await readJsonBody(req);
       const semana = String(body.semana || "").trim();
       const texto = String(body.texto || "").replace(/<[^>]*>/g, "").trim().slice(0, MAX_COMENTARIO);
-      if (!SEMANA_RE.test(semana)) return send(res, 400, { error: "Semana inválida." });
+      if (!SEMANA_RE.test(semana)) return send(res, 400, { error: "Bloque inválido." });
       if (!texto) return send(res, 400, { error: "Escribí un comentario." });
       if (!who.admin && rateLimited(who.token)) return send(res, 429, { error: "Demasiados comentarios seguidos. Probá en un rato." });
       const [row] = await q("agenda_comentarios", {
