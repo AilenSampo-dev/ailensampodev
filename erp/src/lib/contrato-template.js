@@ -279,6 +279,7 @@ export function generarContratoWebHtml({ cliente, proyecto }) {
 <li><p><strong>El contenido es del cliente:</strong> textos, imágenes, piezas, marca y datos de contacto.</p></li>
 <li><p><strong>El dominio queda a nombre del cliente</strong>, que abona su registro y renovación anual.</p></li>
 <li><p><strong>El código y el diseño del sitio son propiedad del prestador.</strong> El cliente tiene derecho de uso mientras la suscripción esté activa. Al finalizar el servicio, el sitio se da de baja y el prestador entrega al cliente su contenido (textos e imágenes) en formato digital.</p></li>
+<li><p><strong>Compra del código:</strong> si el cliente quiere quedarse con el código del sitio, puede comprarlo en cualquier momento abonando el valor de construcción (${usd(construccion)}). Las cuotas abonadas corresponden al servicio y no se descuentan de ese valor. Con la compra, el cliente puede usar y modificar el código para su propio sitio y el servicio mensual finaliza. El prestador conserva el derecho de reutilizar la estructura y los componentes en otros proyectos.</p></li>
 <li><p>El cliente declara contar con autorización para publicar los trabajos, marcas e imágenes de terceros que muestra en su portfolio. El prestador no es responsable por ese contenido.</p></li>
 </ul>
 
