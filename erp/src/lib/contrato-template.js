@@ -254,14 +254,16 @@ export function generarContratoWebHtml({ cliente, proyecto }) {
 <h2>4. Precio y forma de pago</h2>
 <p><strong>Construcción:</strong> valor de ${esc(usd(construccion))}, <strong>bonificado al 100%</strong> por la modalidad de suscripción. El cliente no abona pago inicial.</p>
 <p><strong>Cuota mensual:</strong> ${esc(usd(cuota))}, en dólares estadounidenses o su equivalente en pesos al tipo de cambio vendedor del Banco Nación del día de pago.</p>
-<p>La cuota se abona por adelantado, del 1 al 10 de cada mes, por transferencia. La primera cuota se abona al publicarse el sitio.</p>
+<p><strong>Primera cuota:</strong> se abona al aceptar este contrato. Con su acreditación comienzan los ajustes y la publicación del sitio. Esa cuota cubre el mes en curso y, si el contrato se acepta después del día 15, también el mes siguiente.</p>
+<p><strong>Cuotas siguientes:</strong> se abonan por adelantado, del 1 al 10 de cada mes, por transferencia.</p>
 
 <h2>5. Trabajos adicionales</h2>
 <ul>
-<li><p><strong>Proyecto nuevo en el portfolio</strong> (carga de textos e imágenes provistos por el cliente): USD 60 por proyecto.</p></li>
+<li><p><strong>Proyectos nuevos en el portfolio:</strong> se presupuestan en el momento, según lo que haya que armar.</p></li>
 <li><p><strong>Cambio al Plan 2 · Portfolio + panel de edición:</strong> USD 50 por mes desde el mes siguiente al pedido. El panel queda disponible dentro de los 15 días.</p></li>
-<li><p>Cualquier otro cambio de diseño o de funcionalidad se presupuesta por escrito antes de hacerse.</p></li>
+<li><p>Cualquier otro cambio de diseño o de funcionalidad también se presupuesta en el momento.</p></li>
 </ul>
+<p>Todo trabajo adicional se acuerda por escrito (mail o WhatsApp), con precio y plazo, <strong>antes de empezar</strong>. Lo que no esté acordado así no se considera incluido en la cuota.</p>
 
 <h2>6. Permanencia y baja</h2>
 <ul>
