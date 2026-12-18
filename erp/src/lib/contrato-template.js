@@ -268,8 +268,7 @@ export function generarContratoWebHtml({ cliente, proyecto }) {
 <h2>6. Permanencia y baja</h2>
 <ul>
 <li><p><strong>Permanencia mínima:</strong> ${permanencia} meses desde la publicación del sitio.</p></li>
-<li><p><strong>Baja anticipada:</strong> si el cliente da de baja el servicio antes de cumplir la permanencia, abona la parte proporcional de la construcción bonificada a los meses que faltan (${esc(usd(construccion))} × meses restantes ÷ ${permanencia}). Saldado ese importe, recibe el código del sitio.</p></li>
-<li><p><strong>Después de la permanencia:</strong> el servicio continúa mes a mes. Cualquiera de las partes puede darlo de baja con 30 días de aviso por escrito, sin cargo. En ese caso el cliente recibe el código del sitio.</p></li>
+<li><p><strong>Después de la permanencia:</strong> el servicio continúa mes a mes. Cualquiera de las partes puede darlo de baja con 30 días de aviso por escrito, sin cargo.</p></li>
 </ul>
 
 <h2>7. Falta de pago</h2>
@@ -279,7 +278,7 @@ export function generarContratoWebHtml({ cliente, proyecto }) {
 <ul>
 <li><p><strong>El contenido es del cliente:</strong> textos, imágenes, piezas, marca y datos de contacto.</p></li>
 <li><p><strong>El dominio queda a nombre del cliente</strong>, que abona su registro y renovación anual.</p></li>
-<li><p>El código del sitio se licencia al cliente mientras la suscripción esté activa y se le entrega en los casos de la cláusula 6.</p></li>
+<li><p><strong>El código y el diseño del sitio son propiedad del prestador.</strong> El cliente tiene derecho de uso mientras la suscripción esté activa. Al finalizar el servicio, el sitio se da de baja y el prestador entrega al cliente su contenido (textos e imágenes) en formato digital.</p></li>
 <li><p>El cliente declara contar con autorización para publicar los trabajos, marcas e imágenes de terceros que muestra en su portfolio. El prestador no es responsable por ese contenido.</p></li>
 </ul>
 
