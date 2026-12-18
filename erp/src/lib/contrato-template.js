@@ -258,7 +258,7 @@ export function generarContratoWebHtml({ cliente, proyecto }) {
 
 <h2>5. Trabajos adicionales</h2>
 <ul>
-<li><p><strong>Proyecto nuevo en el portfolio:</strong> USD 60 por proyecto. El cliente envía los textos e imágenes y el prestador arma la nueva sección con el mismo diseño del sitio.</p></li>
+<li><p><strong>Proyecto nuevo en el portfolio:</strong> hasta USD 60 por proyecto, según lo que haya que armar; el precio se confirma antes de empezar. El cliente envía los textos e imágenes y el prestador arma la nueva sección con el mismo diseño del sitio.</p></li>
 <li><p><strong>Cambio al Plan 2 · Portfolio + panel de edición:</strong> USD 50 por mes desde el mes siguiente al pedido. El panel queda disponible dentro de los 15 días.</p></li>
 <li><p>Cualquier otro cambio de diseño o de funcionalidad se presupuesta por escrito antes de hacerse.</p></li>
 </ul>
