@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda y capacidad 2027</title>
+<meta name="claude:search" content="Plan anual editable de agenda y capacidad de trabajo para 2027 de una arquitecta de sistemas independiente. Semana tipo en bloques horarios que se arrastran y editan, horas por tipo que se recalculan solas, calendario del año mes a mes editable, proyección de ingresos y reglas. Estilo planner semanal y hoja de ruta anual.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#0d0d0d,#f4eefa);--soft:light-dark(#5b5560,#b9b0c2);
+--lilac:light-dark(#f1dcff,#2a1a36);--lilacS:#e1adff;--pink:#f656bf;--blue:#6882eb;--mint:#abe3d2;--yellow:#faf26f;--orange:#ff6437;
+--line:light-dark(#e8e2ee,#2b2530);--card:light-dark(#faf7fc,#16121a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:900;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:900;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 12px}
+.lead{font-size:18px;color:var(--soft)}
+mark{background:var(--yellow);color:#0d0d0d;padding:0 .2em}
+[contenteditable]{border-radius:6px;outline:none}
+[contenteditable]:hover{box-shadow:0 0 0 2px var(--line)}
+[contenteditable]:focus{box-shadow:0 0 0 2px var(--pink)}
+.top{background:var(--lilac)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.fig{background:var(--bg);border-radius:14px;padding:14px 16px}
+.fig b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-weight:900}
+.fig span{font-size:14px;color:var(--soft)}
+.fig.hot b{color:var(--pink)}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-weight:700;font-size:15px}
+nav a{color:var(--ink)}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(5vw,16px)}
+.tools span{font-size:14px;color:var(--soft);margin-right:auto}
+button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.week{display:grid;grid-template-columns:52px repeat(5,minmax(0,1fr));gap:6px;margin-top:18px}
+.wh{font-weight:800;font-size:14px;text-align:center;padding-bottom:4px}
+.col{position:relative;height:var(--H);background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--PX) - 1px),var(--line) calc(var(--PX) - 1px),var(--line) var(--PX));background-position:0 calc(var(--PX) * .5)}
+.times{position:relative;height:var(--H);font-size:13px;color:var(--soft)}
+.times span{position:absolute;right:6px;transform:translateY(-50%)}
+.blk{position:absolute;left:0;right:0;border-radius:8px;padding:3px 7px;font-size:13px;line-height:1.2;overflow:hidden;color:#0d0d0d;cursor:grab;touch-action:none;user-select:none}
+.blk.drag{opacity:.85;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:3;cursor:grabbing}
+.blk b{font-weight:800}
+.blk small{display:block;opacity:.8;font-size:13px}
+.k-build{background:var(--pink);color:#fff}
+.k-sls{background:var(--blue);color:#fff}
+.k-sofia{background:#c98cf0;color:#0d0d0d}
+.k-sell{background:var(--yellow)}
+.k-light{background:var(--mint)}
+.k-buf{background:repeating-linear-gradient(45deg,#e1adff,#e1adff 6px,#ecc9ff 6px,#ecc9ff 12px)}
+.k-life{background:var(--line);color:var(--ink)}
+.k-gym{background:var(--orange);color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.scroll{overflow-x:auto}
+.weekwrap{min-width:640px}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin-top:18px;font-size:13px;font-weight:800}
+.bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 4px}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:18px}
+.mo{background:var(--card);border-radius:14px;padding:14px 16px;border-top:6px solid var(--c,var(--lilacS))}
+.mo h3{margin:0 0 6px;font-size:19px;font-weight:900}
+.mo ul{margin:0;padding-left:18px;font-size:15px}
+.mo li{margin-bottom:3px}
+.mo .tag{display:inline-block;font-size:13px;font-weight:800;border-radius:999px;padding:1px 10px;margin-bottom:8px;background:var(--c,var(--lilacS));color:#0d0d0d}
+.dark{background:#0d0d0d;color:#f4eefa}
+.dark .soft{color:#b9b0c2}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+.rule{border-left:4px solid var(--pink);padding:4px 0 4px 14px}
+.rule b{display:block;font-size:18px;margin-bottom:2px}
+.money{display:grid;gap:14px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:12px;align-items:center}
+.track{background:var(--line);border-radius:8px;height:38px;position:relative}
+.fill{height:100%;border-radius:8px;display:flex;align-items:center;padding-left:10px;font-weight:800;color:#0d0d0d;white-space:nowrap}
+.goal{position:absolute;top:-6px;bottom:-6px;border-left:3px dashed var(--orange)}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(13,13,13,.45)}
+dialog h3{margin:0 0 12px;font-size:20px}
+.f{display:grid;gap:4px;margin-bottom:10px;font-size:14px;font-weight:700}
+.f input,.f select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.acts .del{margin-right:auto;border-color:var(--orange);color:var(--orange)}
+textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+@media(max-width:600px){table{font-size:13px}.row{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="tools">
+<span>Todo es editable: arrastrá bloques, tocá uno para cambiarlo, o escribí sobre cualquier texto. Se guarda solo en este navegador.</span>
+<button class="pri" id="add">+ Bloque</button>
+<button id="undo">Deshacer</button>
+<button id="exp">Copia de seguridad</button>
+<button id="reset">Volver al plan</button>
+</div>
+
+<header class="band top">
+<div class="in">
+<h1 data-t="h1" contenteditable>Tu 2027 tiene 16 horas por semana para crecer</h1>
+<p class="lead" data-t="lead" contenteditable>Contando chicos, escuela, recarga, gimnasia, Stockin y Sofía, te quedan 16 h semanales de construcción profunda. Sumando enero y febrero a pleno, alcanzan para 5 ERPs nuevos y un proyecto chico, de a uno por vez, si en esos dos meses convertís el núcleo de Stockin en producto base.</p>
+<div class="figs" id="figs"></div>
+<nav class="scroll"><a href="#semana">Semana tipo</a><a href="#anio">El año</a><a href="#plata">Plata</a><a href="#reglas">Reglas</a></nav>
+</div>
+</header>
+
+<section class="band" id="semana">
+<div class="in">
+<h2>Tu semana tipo, desde marzo</h2>
+<p data-t="wk" contenteditable>La construcción va siempre a la mañana, que es tu mejor cabeza. Stockin, Sofía y lo administrativo van a la tarde, desde las 16. El viernes queda de colchón para lo que se atrasó.</p>
+<div class="scroll"><div class="weekwrap"><div class="week" id="week"></div></div></div>
+<div class="key" id="key"></div>
+<div class="bar" id="bar" aria-label="Reparto de horas de trabajo"></div>
+<p class="note" data-t="wknote" contenteditable>El retiro de Augusto a las 18:30 todavía no está definido. Si lo hace siempre Santi, no ganás horas de trabajo pero sí la tarde sin cortes, que es lo que cuida tu energía.</p>
+</div>
+</section>
+
+<section class="band top" id="anio">
+<div class="in">
+<h2>El año, mes a mes</h2>
+<p data-t="yr" contenteditable>Enero y febrero estás a pleno, sin escuela ni traslados. Ese tiempo va a armar la base que hace que el resto del año rinda el doble, y a vender el primer cliente para que arranque en marzo.</p>
+<div class="year" id="year"></div>
+<p class="note">Las fechas de receso escolar son aproximadas. Ajustalas cuando salga el calendario escolar de Córdoba 2027.</p>
+</div>
+</section>
+
+<section class="band" id="plata">
+<div class="in">
+<h2>Con precio alto, 10.000 de promedio entra en 2027</h2>
+<p data-t="mn" contenteditable>Con enero y febrero a pleno, las horas ya no son el techo: el techo pasa a ser vender 5 ERPs en el año. Promediás entre 8.100 y 10.400 por mes según el precio. Los 10.000 recurrentes, sin contar implementaciones, llegan en 2028.</p>
+<div class="money" id="money"></div>
+<table>
+<thead><tr><th>Supuesto por ERP nuevo</th><th class="n">Medio</th><th class="n">Alto</th></tr></thead>
+<tbody>
+<tr><td>Implementación</td><td class="n">USD 8.000</td><td class="n">USD 12.000</td></tr>
+<tr><td>Licencia mensual</td><td class="n">USD 700</td><td class="n">USD 1.000</td></tr>
+<tr><td>Ingreso total 2027</td><td class="n">~USD 97.000</td><td class="n">~USD 125.000</td></tr>
+<tr><td>Recurrente en diciembre</td><td class="n">USD 6.500</td><td class="n">USD 8.000</td></tr>
+</tbody></table>
+<p class="note">Estos precios son supuestos para calibrar, no cotizaciones: cada precio sale del alcance de cada proyecto. Base: USD 3.000 fijos actuales, 5 ERPs entregados en abril, mayo, junio, septiembre y octubre, y un proyecto chico de unos USD 2.500 en noviembre. Supone que cobrás licencia desde la entrega. Si vendés en modalidad Compra, con 6 meses de licencia bonificados, el ingreso 2027 baja entre USD 18.000 y 26.000.</p>
+</div>
+</section>
+
+<section class="band dark" id="reglas">
+<div class="in">
+<h2>Las reglas que sostienen el plan</h2>
+<div class="rules" id="rules"></div>
+</div>
+</section>
+
+<dialog id="dlg"><form method="dialog" id="frm">
+<h3 id="dlgT">Bloque</h3>
+<label class="f">Nombre<input id="fN" required></label>
+<label class="f">Detalle<input id="fS"></label>
+<div class="f2">
+<label class="f">Día<select id="fD"></select></label>
+<label class="f">Tipo<select id="fK"></select></label>
+</div>
+<div class="f2">
+<label class="f">Empieza<input id="fA" type="time" step="900" required></label>
+<label class="f">Termina<input id="fB" type="time" step="900" required></label>
+</div>
+<div class="acts"><button type="button" class="del" id="fDel">Eliminar</button><button type="button" id="fCan">Cancelar</button><button class="pri" id="fOk">Guardar</button></div>
+</form></dialog>
+
+<dialog id="io-d">
+<h3>Copia de seguridad</h3>
+<p class="note">Copiá este texto y guardalo donde quieras. Para restaurar, pegá una copia acá y tocá Restaurar.</p>
+<textarea id="io"></textarea>
+<div class="acts"><button type="button" id="ioCopy">Copiar</button><button type="button" id="ioLoad">Restaurar</button><button type="button" class="pri" id="ioClose">Cerrar</button></div>
+</dialog>
+
+<script>
+{
+const KEY='agenda2027-v3',S=6.5,E=19.5,PX=46,SNAP=.25;
+const R=document.documentElement.style;R.setProperty('--H',((E-S)*PX)+'px');R.setProperty('--PX',PX+'px');
+const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
+const TYPES={build:'Construcción de clientes',sls:'Stockin',sofia:'Sofía',sell:'Ventas, propuestas, tu app',light:'Admin y facturación',buf:'Colchón',gym:'Gimnasia',life:'Familia y descanso'};
+const WORK=['build','sls','sofia','sell','light','buf'];
+const t=(h,m=0)=>h+m/60;
+let uid=0;const B=(d,a,b,k,n,s='')=>({id:'b'+(uid++),d,a,b,k,n,s});
+const life=d=>[B(d,t(6,30),t(7,30),'life','Chicos','arranque del día'),B(d,t(12),t(14,20),'life','Almuerzo y escuela','Augusto entra 13:30'),B(d,t(17,50),t(19,10),'life','Retiro 18:30','a definir con Santi'),B(d,t(19,10),t(19,30),'life','Compras')];
+const recarga=(d,gym)=>gym?[B(d,t(14,20),t(15,30),'life','Recarga'),B(d,t(15,30),t(16),'gym','Gimnasia')]:[B(d,t(14,20),t(16),'life','Recarga')];
+function plan(){uid=0;return{
+blocks:[
+...life(0),...recarga(0,1),B(0,t(7,30),t(9,30),'sls','Stockin','2 h'),B(0,t(9,30),t(12),'build','Construcción','2,5 h'),B(0,t(16),t(17,45),'sell','Ventas y seguimiento','1,75 h'),
+...life(1),...recarga(1,0),B(1,t(7,30),t(12),'build','Construcción','4,5 h'),B(1,t(16),t(17,30),'sls','Stockin','1,5 h'),
+...life(2),...recarga(2,1),B(2,t(7,30),t(12),'build','Construcción','4,5 h'),B(2,t(16),t(17,45),'sofia','Sofía','proyecto juntas'),
+...life(3),...recarga(3,0),B(3,t(7,30),t(12),'build','Construcción','4,5 h'),B(3,t(16),t(17,30),'sls','Stockin','1,5 h'),
+...life(4),...recarga(4,1),B(4,t(7,30),t(9,30),'sell','Ventas, propuestas, tu app','2 h'),B(4,t(9,30),t(10,30),'sofia','Sofía','1 h'),B(4,t(10,30),t(12),'buf','Colchón','lo que se atrasó'),B(4,t(16),t(17),'light','Facturación y planificar','1 h')],
+months:[
+['Enero','vida','Vacaciones y arranque',['1 al 15: vacaciones','Desde el 18: a pleno, sin traslados','Retomar Mash y mandar la demo a la consultora','Empezar el ERP base']],
+['Febrero','base','Terminar el ERP base y vender',['ERPDEMO queda como producto configurable','Stockin baja a 5 h','Ajuste semestral de la licencia de Stockin','Firmar el cliente 1 para marzo']],
+['Marzo','obra','Cliente 1 y rutina nueva',['Arranca la escuela: asentar la semana tipo','Construcción del ERP 1 sobre la base','Definir con Santi quién busca a Augusto','Vender el cliente 2']],
+['Abril','obra','Cliente 1 → cliente 2',['Entrega del ERP 1 a mediados de mes','Arranca el ERP 2','Vender el cliente 3']],
+['Mayo','obra','Cliente 2',['Entrega del ERP 2 a fin de mes','Firmar el cliente 4 para agosto','Retiro en el fin de semana largo']],
+['Junio','obra','Cliente 3',['Construcción y entrega del ERP 3 antes de vacaciones','Todo probado en staging antes de irte']],
+['Julio','vida','Vacaciones de invierno',['15 días con el receso escolar','Solo urgencias reales de producción']],
+['Agosto','obra','Cliente 4',['Construcción del ERP 4','Ajuste semestral de la licencia de Stockin','Vender el cliente 5']],
+['Septiembre','obra','Cliente 4 → cliente 5',['Entrega del ERP 4 a mediados de mes','Arranca el ERP 5']],
+['Octubre','obra','Cliente 5',['Entrega del ERP 5 a fin de mes','Retiro en un fin de semana largo']],
+['Noviembre','obra','Proyecto chico',['Automatización o sistema chico de 30 a 60 h','Desde el 15 no arranca nada nuevo']],
+['Diciembre','cierre','Cerrar y vender 2028',['Cobranzas y cierre del año','Pedir testimonios de los clientes 2027','Agenda de ventas 2028','Vacaciones con los chicos']]],
+rules:[['Una construcción a la vez','Con 16 h por semana, dos proyectos en paralelo se convierten en dos clientes atrasados.'],['Stockin no pasa de 5 h','Si vuelve a crecer, sale de la construcción y todo el año se corre. Lo nuevo de Stockin se cotiza como evolución.'],['Sofía, entre 2 y 3 h','Es el proyecto que arman juntas. Si pide más, se agenda como un cliente más.'],['El viernes es colchón','Si no se usa, va a tu app o a la base del ERP. Nunca a un cliente nuevo.'],['Desde el 15 de noviembre no arranca nada','Diciembre es para cerrar, cobrar y vender 2028.'],['Piso USD 800','Por debajo no se toma, aunque haya hueco. El hueco es para la base o para descansar.'],['Fines de semana libres','Los retiros van en fines de semana largos, así no le sacan semanas a la construcción.']],
+texts:{}}}
+let st,hist=[];
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.blocks)st=plan();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const push=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=x=>{const h=Math.floor(x+1e-6),m=Math.round((x-h)*60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const fromHm=v=>{const[h,m]=v.split(':').map(Number);return h+m/60};
+const fmtH=x=>(Math.round(x*100)/100).toLocaleString('es-AR')+' h';
+const C={vida:'var(--mint)',base:'var(--yellow)',obra:'var(--pink)',cierre:'var(--lilacS)'};
+
+function render(){
+const tot={};st.blocks.forEach(b=>{tot[b.k]=(tot[b.k]||0)+(b.b-b.a)});
+const work=WORK.reduce((s,k)=>s+(tot[k]||0),0);
+document.getElementById('figs').innerHTML=[[fmtH(work),'de trabajo real por semana'],[fmtH(tot.build||0),'para construir clientes nuevos',1],[fmtH(tot.sls||0),'Stockin, desde febrero'],[fmtH(tot.sofia||0),'Sofía'],['1','construcción a la vez, nunca dos',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
+let h='<div></div>'+DAYS.map(d=>`<div class="wh">${d}</div>`).join('');
+let tm='';for(let x=7;x<=19;x++)tm+=`<span style="top:${(x-S)*PX}px">${x}:00</span>`;
+h+=`<div class="times">${tm}</div>`;
+DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+st.blocks.filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${(b.b-b.a)*PX-2}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
+document.getElementById('week').innerHTML=h;
+document.getElementById('key').innerHTML=Object.entries(TYPES).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('');
+document.getElementById('bar').innerHTML=WORK.filter(k=>tot[k]).map(k=>`<div class="k-${k}" style="width:${tot[k]/work*100}%" title="${TYPES[k]} ${fmtH(tot[k])}">${k==='buf'?'':TYPES[k].split(',')[0]+' '}${fmtH(tot[k])}</div>`).join('');
+document.getElementById('year').innerHTML=st.months.map(([m,k,tag,items],i)=>`<div class="mo" style="--c:${C[k]||C.vida}"><span class="tag" contenteditable data-m="${i}" data-f="2">${esc(tag)}</span><h3 contenteditable data-m="${i}" data-f="0">${esc(m)}</h3><ul contenteditable data-m="${i}" data-f="3">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+document.getElementById('rules').innerHTML=st.rules.map(([a,b],i)=>`<div class="rule"><b contenteditable data-r="${i}" data-f="0">${esc(a)}</b><span class="soft" contenteditable data-r="${i}" data-f="1">${esc(b)}</span></div>`).join('');
+const max=12000,goal=10000;
+document.getElementById('money').innerHTML=[['Hoy, por mes',3000,'var(--line)'],['Promedio 2027, precio medio',8100,'var(--mint)'],['Promedio 2027, precio alto',10400,'var(--pink)'],['Recurrente dic., medio',6500,'var(--lilacS)'],['Recurrente dic., alto',8000,'var(--lilacS)']].map(([l,v,c])=>`<div class="row"><span>${l}</span><div class="track"><div class="fill" style="width:${v/max*100}%;background:${c}">USD ${v.toLocaleString('es-AR')}</div><div class="goal" style="left:${goal/max*100}%"></div></div></div>`).join('')+'<p class="note">La línea punteada naranja marca la meta de USD 10.000.</p>';
+}
+document.querySelectorAll('[data-t]').forEach(el=>{if(st.texts[el.dataset.t])el.textContent=st.texts[el.dataset.t]});
+render();
+
+document.addEventListener('focusout',e=>{const el=e.target;if(!el.isContentEditable||!el.hasAttribute('contenteditable'))return;
+if(el.dataset.t){if(st.texts[el.dataset.t]===el.textContent)return;push();st.texts[el.dataset.t]=el.textContent}
+else if(el.dataset.m){const m=st.months[+el.dataset.m],f=+el.dataset.f;const v=f===3?[...el.querySelectorAll('li')].map(li=>li.textContent.trim()).filter(Boolean):el.textContent.trim();if(JSON.stringify(m[f])===JSON.stringify(v))return;push();m[f]=v}
+else if(el.dataset.r){const r=st.rules[+el.dataset.r],f=+el.dataset.f,v=el.textContent.trim();if(r[f]===v)return;push();r[f]=v}
+save()});
+
+const dlg=document.getElementById('dlg'),$=i=>document.getElementById(i);
+$('fD').innerHTML=DAYS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+$('fK').innerHTML=Object.entries(TYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+let editing=null;
+function openEd(b){editing=b;$('dlgT').textContent=b?'Editar bloque':'Nuevo bloque';const x=b||{n:'',s:'',d:0,k:'build',a:16,b:17};
+$('fN').value=x.n;$('fS').value=x.s||'';$('fD').value=x.d;$('fK').value=x.k;$('fA').value=hm(x.a);$('fB').value=hm(x.b);$('fDel').hidden=!b;dlg.showModal()}
+$('add').onclick=()=>openEd(null);
+$('fCan').onclick=()=>dlg.close();
+$('fDel').onclick=()=>{push();st.blocks=st.blocks.filter(b=>b!==editing);save();render();dlg.close()};
+$('frm').onsubmit=e=>{e.preventDefault();let a=fromHm($('fA').value),b=fromHm($('fB').value);if(b<=a)b=a+SNAP;a=Math.max(S,a);b=Math.min(E,b);
+push();const v={n:$('fN').value.trim()||'Bloque',s:$('fS').value.trim(),d:+$('fD').value,k:$('fK').value,a,b};
+if(editing)Object.assign(editing,v);else st.blocks.push({id:'b'+Date.now(),...v});save();render();dlg.close()};
+
+const wk=$('week');let dr=null;
+wk.addEventListener('pointerdown',e=>{const el=e.target.closest('.blk');if(!el)return;const b=st.blocks.find(x=>x.id===el.dataset.id);dr={el,b,x:e.clientX,y:e.clientY,moved:false,a:b.a,d:b.d};el.setPointerCapture(e.pointerId)});
+wk.addEventListener('pointermove',e=>{if(!dr)return;const dy=e.clientY-dr.y,dx=e.clientX-dr.x;if(!dr.moved&&Math.hypot(dx,dy)<5)return;
+if(!dr.moved){dr.moved=true;dr.el.classList.add('drag')}
+const len=dr.b.b-dr.b.a;let a=Math.round((dr.a+dy/PX)/SNAP)*SNAP;a=Math.min(Math.max(S,a),E-len);dr.na=a;dr.el.style.top=((a-S)*PX+1)+'px';
+dr.el.style.pointerEvents='none';const under=document.elementFromPoint(e.clientX,e.clientY)?.closest('.col');dr.el.style.pointerEvents='';
+dr.nd=under?+under.dataset.d:dr.d;dr.el.style.transform=`translateX(${dx}px)`});
+wk.addEventListener('pointerup',()=>{if(!dr)return;const d=dr;dr=null;
+if(!d.moved){openEd(d.b);return}
+push();const len=d.b.b-d.b.a;d.b.a=d.na??d.b.a;d.b.b=d.b.a+len;d.b.d=d.nd??d.b.d;save();render()});
+wk.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('blk'))openEd(st.blocks.find(x=>x.id===e.target.dataset.id))});
+
+function undo(){if(!hist.length)return;st=JSON.parse(hist.pop());save();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=st.texts[el.dataset.t]||el.textContent});render()}
+$('undo').onclick=undo;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!document.activeElement.isContentEditable&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('reset').onclick=()=>{push();st=plan();save();location.hash='';render();document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=el.defaultText||el.textContent})};
+document.querySelectorAll('[data-t]').forEach(el=>el.defaultText=el.textContent);
+const iod=$('io-d');
+$('exp').onclick=()=>{$('io').value=JSON.stringify(st);iod.showModal()};
+$('ioClose').onclick=()=>iod.close();
+$('ioCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('io').value);$('ioCopy').textContent='Copiado'}catch(e){$('io').select()}};
+$('ioLoad').onclick=()=>{try{const v=JSON.parse($('io').value);if(!v.blocks)throw 0;push();st=v;st.texts=st.texts||{};save();render();iod.close()}catch(e){$('ioLoad').textContent='Copia no válida'}};
+}
+</script>
+</body>
+</html>
