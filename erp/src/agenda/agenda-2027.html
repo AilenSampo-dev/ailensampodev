@@ -182,14 +182,14 @@ textarea#io{width:100%;min-height:120px;font:13px/1.4 ui-monospace,monospace;bor
 
 <script>
 {
-const KEY='agenda2027-v3',S=6.5,E=19.5,PX=46,SNAP=.25;
+const KEY='agenda2027-v3',S=6.5,E=20,PX=46,SNAP=.25;
 const R=document.documentElement.style;R.setProperty('--H',((E-S)*PX)+'px');R.setProperty('--PX',PX+'px');
 const DAYS=['Lunes','Martes','Miércoles','Jueves','Viernes'];
 const TYPES={build:'Construcción de clientes',sls:'Stockin',sofia:'Sofía',sell:'Ventas, propuestas, tu app',light:'Admin y facturación',buf:'Colchón',gym:'Gimnasia',life:'Familia y descanso'};
 const WORK=['build','sls','sofia','sell','light','buf'];
 const t=(h,m=0)=>h+m/60;
 let uid=0;const B=(d,a,b,k,n,s='')=>({id:'b'+(uid++),d,a,b,k,n,s});
-const life=d=>[B(d,t(6,30),t(7,30),'life','Chicos','arranque del día'),B(d,t(12),t(14,20),'life','Almuerzo y escuela','Augusto entra 13:30'),B(d,t(17,50),t(19,10),'life','Retiro 18:30','a definir con Santi'),B(d,t(19,10),t(19,30),'life','Compras')];
+const life=d=>[B(d,t(6,30),t(7,30),'life','Chicos','arranque del día'),B(d,t(12),t(14,20),'life','Almuerzo y escuela','Augusto entra 13:30'),B(d,t(17,50),t(19,10),'life','Retiro 18:30','a definir con Santi'),B(d,t(19,10),t(19,40),'life','Compras')];
 const recarga=(d,gym)=>gym?[B(d,t(14,20),t(15,30),'life','Recarga'),B(d,t(15,30),t(16),'gym','Gimnasia')]:[B(d,t(14,20),t(16),'life','Recarga')];
 function plan(){uid=0;return{
 blocks:[
@@ -229,12 +229,12 @@ const tot={};st.blocks.forEach(b=>{tot[b.k]=(tot[b.k]||0)+(b.b-b.a)});
 const work=WORK.reduce((s,k)=>s+(tot[k]||0),0);
 document.getElementById('figs').innerHTML=[[fmtH(work),'de trabajo real por semana'],[fmtH(tot.build||0),'para construir clientes nuevos',1],[fmtH(tot.sls||0),'Stockin, desde febrero'],[fmtH(tot.sofia||0),'Sofía'],['1','construcción a la vez, nunca dos',1]].map(([b,s,h])=>`<div class="fig${h?' hot':''}"><b>${b}</b><span>${s}</span></div>`).join('');
 let h='<div></div>'+DAYS.map(d=>`<div class="wh">${d}</div>`).join('');
-let tm='';for(let x=7;x<=19;x++)tm+=`<span style="top:${(x-S)*PX}px">${x}:00</span>`;
+let tm='';for(let x=7;x<=20;x++)tm+=`<span style="top:${(x-S)*PX}px">${x}:00</span>`;
 h+=`<div class="times">${tm}</div>`;
-DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+st.blocks.filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${(b.b-b.a)*PX-2}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
+DAYS.forEach((d,i)=>{h+=`<div class="col" data-d="${i}">`+st.blocks.filter(b=>b.d===i).map(b=>`<div class="blk k-${b.k}" data-id="${b.id}" tabindex="0" style="top:${(b.a-S)*PX+1}px;height:${Math.max((b.b-b.a)*PX-2,24)}px" title="${esc(b.n)} · ${hm(b.a)} a ${hm(b.b)}"><b>${esc(b.n)}</b>${b.s&&(b.b-b.a)>=.9?`<small>${esc(b.s)}</small>`:''}</div>`).join('')+'</div>'});
 document.getElementById('week').innerHTML=h;
 document.getElementById('key').innerHTML=Object.entries(TYPES).map(([k,n])=>`<span><i class="k-${k}"></i>${n}</span>`).join('');
-document.getElementById('bar').innerHTML=WORK.filter(k=>tot[k]).map(k=>`<div class="k-${k}" style="width:${tot[k]/work*100}%" title="${TYPES[k]} ${fmtH(tot[k])}">${k==='buf'?'':TYPES[k].split(',')[0]+' '}${fmtH(tot[k])}</div>`).join('');
+document.getElementById('bar').innerHTML=WORK.filter(k=>tot[k]).map(k=>`<div class="k-${k}" style="width:${tot[k]/work*100}%" title="${TYPES[k]} ${fmtH(tot[k])}">${(k==='buf'||tot[k]/work<.12)?'':TYPES[k].split(',')[0]+' '}${fmtH(tot[k])}</div>`).join('');
 document.getElementById('year').innerHTML=st.months.map(([m,k,tag,items],i)=>`<div class="mo" style="--c:${C[k]||C.vida}"><span class="tag" contenteditable data-m="${i}" data-f="2">${esc(tag)}</span><h3 contenteditable data-m="${i}" data-f="0">${esc(m)}</h3><ul contenteditable data-m="${i}" data-f="3">${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 document.getElementById('rules').innerHTML=st.rules.map(([a,b],i)=>`<div class="rule"><b contenteditable data-r="${i}" data-f="0">${esc(a)}</b><span class="soft" contenteditable data-r="${i}" data-f="1">${esc(b)}</span></div>`).join('');
 const max=12000,goal=10000;
